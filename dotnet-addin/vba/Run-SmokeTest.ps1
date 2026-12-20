@@ -153,10 +153,9 @@ try {
     $ws.Range("A13").Formula2 = "=INDEX(CSVRead(""a,,b"",,,,,,,,,,,,,,,0),1,2)"
     # With no arguments, CSVRead and CSVWrite return the version line; a blank cell isn't "no arguments".
     $ws.Range("A16").Formula2 = "=CSVRead()"
-    # The formula checks for a later version in the background, showing #N/A (an Int32 error code here) meanwhile.
-    $deadline = (Get-Date).AddSeconds(10)
-    while ($ws.Range("A16").Value2 -isnot [string] -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
     Check "worksheet: CSVRead() gives the version" ($ws.Range("A16").Value2 -cmatch $versionPattern) $ws.Range("A16").Text
+    # The pattern also accepts "Could not check ...", so show which sentence it was.
+    Write-Host "     (CSVRead(): $($ws.Range("A16").Text))"
     $ws.Range("A17").Formula2 = "=CSVWrite()"
     Check "worksheet: CSVWrite() gives the version" ($ws.Range("A17").Value2 -cmatch $versionPattern) $ws.Range("A17").Text
     $ws.Range("A18").Formula2 = "=CSVRead(Z1)"

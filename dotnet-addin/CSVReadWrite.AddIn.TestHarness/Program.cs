@@ -1164,6 +1164,13 @@ namespace CSVReadWrite.AddIn.TestHarness
             object observed = method.Invoke(new ComServer(), null);
             Check("Version: ComServer.Version matches " + expectedPattern, observed is string && expectedPattern.IsMatch((string)observed), observed);
             Console.WriteLine("     (ComServer.Version: " + observed + ")");
+            // The outcome is kept in the process's environment, where the worksheet functions (in
+            // Excel, a separate copy of the add-in's classes) find it without checking again.
+            string cache = Environment.GetEnvironmentVariable("CSVREADWRITE_UPDATE_CHECK");
+            Check("Version: the outcome is kept in the environment variable CSVREADWRITE_UPDATE_CHECK",
+                cache != null && (cache.StartsWith("latest:") || cache.StartsWith("failed:")), cache);
+            Check("Version: so UpdateCheck.CachedStatus knows it without checking again",
+                UpdateCheck.CachedStatus(version) != null, UpdateCheck.CachedStatus(version));
         }
 
         // The check for a later version, without the connection: reading versions.js, and the sentence.

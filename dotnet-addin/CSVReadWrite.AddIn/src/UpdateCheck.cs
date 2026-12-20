@@ -19,24 +19,29 @@ namespace CSVReadWrite.AddIn
         internal const string VersionsUrl = "https://pgs62.github.io/CSVReadWrite/versions.js";
         internal const string ReleasesUrl = "https://github.com/PGS62/CSVReadWrite/releases/latest";
         internal const string CouldNotCheck = "Could not check for a later version.";
-        private const int TimeoutMilliseconds = 3000;
+        private const int TimeoutMilliseconds = 2000;
         // A failed check is tried again after this long; a successful one is kept until Excel closes.
         private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(1);
 
-        private static readonly object Lock = new object();
-        private static string _latest;           // the latest version, once found
-        private static DateTime _failedAt = DateTime.MinValue;
+        // The outcome of the last check is kept in an environment variable of the Excel process,
+        // not in a static field: the add-in's worksheet functions and its COM class (CreateObject
+        // from VBA) each have their own copy of this class's static fields, but share the process's
+        // environment, so one check serves both. The value is "latest:<version>" or
+        // "failed:<UTC ticks>".
+        private const string CacheVariable = "CSVREADWRITE_UPDATE_CHECK";
 
         // The status sentence if it is known without connecting (the latest version was found
         // earlier, or the last attempt failed less than RetryAfter ago), else null.
         internal static string CachedStatus(string current)
         {
-            lock (Lock)
-            {
-                if (_latest != null) return Status(current, _latest);
-                if (DateTime.UtcNow - _failedAt < RetryAfter) return CouldNotCheck;
-                return null;
-            }
+            string cache = Environment.GetEnvironmentVariable(CacheVariable);
+            if (cache == null) return null;
+            if (cache.StartsWith("latest:", StringComparison.Ordinal)) return Status(current, cache.Substring(7));
+            long ticks;
+            if (cache.StartsWith("failed:", StringComparison.Ordinal) && long.TryParse(cache.Substring(7), out ticks) &&
+                DateTime.UtcNow - new DateTime(ticks, DateTimeKind.Utc) < RetryAfter)
+                return CouldNotCheck;
+            return null;
         }
 
         // The status sentence, connecting if need be. Takes at most about TimeoutMilliseconds.
@@ -54,16 +59,17 @@ namespace CSVReadWrite.AddIn
             {
                 // No connection, a proxy that refuses, a changed file: the line just says so.
             }
-            lock (Lock)
-            {
-                if (latest != null) _latest = latest;
-                else _failedAt = DateTime.UtcNow;
-            }
+            Environment.SetEnvironmentVariable(CacheVariable,
+                latest != null ? "latest:" + latest : "failed:" + DateTime.UtcNow.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture));
             return latest == null ? CouldNotCheck : Status(current, latest);
         }
 
         private static string Fetch()
         {
+            // In Excel, which has no .NET target framework of its own, .NET uses its old defaults and
+            // doesn't offer TLS 1.2, which GitHub requires. (The test harness, a .NET 4.8 program,
+            // offers it anyway, so it didn't show the problem.)
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var request = (HttpWebRequest)WebRequest.Create(VersionsUrl);
             request.Timeout = TimeoutMilliseconds;
             request.ReadWriteTimeout = TimeoutMilliseconds;

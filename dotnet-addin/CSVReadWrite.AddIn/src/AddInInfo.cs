@@ -23,7 +23,7 @@ namespace CSVReadWrite.AddIn
             return "CSVReadWrite " + Version + " (C# add-in). " + updateStatus + " Documentation: " + DocumentationUrl;
         }
 
-        // The line, checking for a later version if need be (at most about 3 seconds).
+        // The line, checking for a later version if need be (at most about 2 seconds, once a session).
         internal static string VersionLine()
         {
             return VersionLine(UpdateCheck.GetStatus(Version));

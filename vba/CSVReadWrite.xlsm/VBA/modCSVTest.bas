@@ -9283,9 +9283,6 @@ Public Sub Test334(Folder As String)
 
     On Error GoTo ErrHandler
     Debug.Print "Running test 334"
-    'In a formula the add-in checks for a later version in the background, showing #N/A meanwhile; but once the
-    'COM class has checked (it waits for the answer) the formulas give the line at once.
-    If g_Implementation = impl_COM Then Observed = CreateObject("CSVReadWrite.ComServer").Version
     shHiddenSheet.Unprotect
     shHiddenSheet.UsedRange.Clear
     shHiddenSheet.Range("A1").Formula2 = "=" & CSVReadFormulaName() & "()"

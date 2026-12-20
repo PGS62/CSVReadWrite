@@ -824,7 +824,7 @@ End Function
 
 ' -----------------------------------------------------------------------------------------------------------------------
 ' Procedure  : FetchVersionsFile
-' Purpose    : The text of m_VersionsURL, or "" if it can't be read within about three seconds. Uses MSXML2.XMLHTTP,
+' Purpose    : The text of m_VersionsURL, or "" if it can't be read within about two seconds. Uses MSXML2.XMLHTTP,
 '              which follows the Windows proxy settings, asynchronously so that it can give up after the timeout.
 ' -----------------------------------------------------------------------------------------------------------------------
 Private Function FetchVersionsFile() As String
@@ -836,7 +836,7 @@ Private Function FetchVersionsFile() As String
 3         Http.Open "GET", m_VersionsURL, True
 4         Http.setRequestHeader "Cache-Control", "no-cache"
 5         Http.send
-6         Deadline = Timer + 3
+6         Deadline = Timer + 2
 7         Do While Http.readyState <> 4
 8             DoEvents
 9             If Timer > Deadline Or Timer < Deadline - 10 Then 'Timer resets at midnight
@@ -882,15 +882,15 @@ End Function
 ' Purpose    : -1, 0 or 1 as version A is earlier than, the same as or later than version B, comparing the numbers
 '              between the dots in turn (a missing part counts as 0, so 1.1 is the same as 1.1.0).
 ' -----------------------------------------------------------------------------------------------------------------------
-Private Function CompareVersions(A As String, B As String) As Long
+Private Function CompareVersions(a As String, b As String) As Long
           Dim i As Long
           Dim PartA As Long
           Dim PartB As Long
           Dim PartsA() As String
           Dim PartsB() As String
 
-1         PartsA = VBA.Split(A, ".")
-2         PartsB = VBA.Split(B, ".")
+1         PartsA = VBA.Split(a, ".")
+2         PartsB = VBA.Split(b, ".")
 3         For i = 0 To 3
 4             PartA = 0: PartB = 0
 5             If i <= UBound(PartsA) Then PartA = CLng(PartsA(i))
