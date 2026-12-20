@@ -117,6 +117,7 @@ Function HelpForVBE(FunctionName As String, FunctionDescription As String, ArgNa
 
           Dim Hlp As String
           Dim i As Long
+          Dim Lines() As String
           Dim NumArgs As Long
           Dim Spacers As String
           
@@ -159,7 +160,13 @@ Function HelpForVBE(FunctionName As String, FunctionDescription As String, ArgNa
 31            Hlp = Hlp & vbLf
 32        End If
 33        Hlp = Hlp & "' " & String(119, "-")
-34        HelpForVBE = Application.WorksheetFunction.Transpose(VBA.Split(Hlp, vbLf))
+          'No trailing spaces (InsertBreaks leaves them, e.g. on blank lines), so that the comment pasted into
+          'modCSVReadWrite.bas matches this output exactly.
+          Lines = VBA.Split(Hlp, vbLf)
+          For i = LBound(Lines) To UBound(Lines)
+              Lines(i) = RTrim$(Lines(i))
+          Next i
+34        HelpForVBE = Application.WorksheetFunction.Transpose(Lines)
 35        Exit Function
 ErrHandler:
 36        HelpForVBE = "#HelpVBE: " & Err.Description & "!"

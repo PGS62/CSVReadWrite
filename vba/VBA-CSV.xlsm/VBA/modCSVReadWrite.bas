@@ -119,8 +119,7 @@ End Type
 '             array.
 ' Arguments
 ' FileName  : The full name of the file, including the path; or the URL of a file (`http://` or `https://`);
-'             or a string of CSV text. Call CSVRead with no arguments to see which version you have (the
-'             add-in or the VBA module, and its version number) and the address of this documentation.
+'             or a string of CSV text. Call CSVRead with no arguments to see which version you have.
 ' ConvertTypes: Which fields to convert from strings to numbers, dates, Booleans or errors. Give a string of
 '             letters from `NDBETQK`, in any order:
 '             1) `N` numbers, returned as Doubles.
@@ -198,9 +197,9 @@ End Type
 ' DecimalSeparator: The character used as the decimal point in the file's numbers, such as a comma in
 '             `3,14`. Defaults to the Windows regional setting. When it is a comma, comma is not considered
 '             when detecting the Delimiter.
-' HeaderRow : For use from VBA only: a variable passed by reference that receives the header row (row
-'             HeaderRowNum), trimmed and unquoted but not type-converted. Set to Empty if HeaderRowNum is
-'             0.
+' HeaderRow : For use from VBA only (the add-in's worksheet function doesn't have this argument): a variable
+'             passed by reference that receives the header row (row HeaderRowNum), trimmed and unquoted but
+'             not type-converted. Set to Empty if HeaderRowNum is 0.
 '
 ' Notes     : See also companion function CSVWrite.
 '
@@ -3366,13 +3365,12 @@ End Function
 ' Procedure : CSVWrite
 ' Purpose   : Writes Data to a CSV file, overwriting any existing file, and returns FileName; or, if
 '             FileName is omitted, returns Data as CSV text. If it fails, returns an error string starting
-'             with # and ending with !.
+'             with `#` and ending with `!`.
 ' Arguments
 ' Data      : The data to write: an array, a range or a single value. Elements may be strings, numbers,
 '             dates, Booleans, Empty, Excel errors or Null (written as `NULL`). Errors are written with
 '             their English names, such as `#N/A`. A one-dimensional array is written as a single column.
-'             Call CSVWrite with no arguments to see which version you have (the add-in or the VBA module,
-'             and its version number) and the address of this documentation.
+'             Call CSVWrite with no arguments to see which version you have.
 ' FileName  : The full name of the file to write, including the path. Any existing file is overwritten. If
 '             omitted, CSVWrite returns the CSV text instead of writing a file.
 ' QuoteAllStrings: How strings are quoted. Other values (numbers, dates, Booleans and errors) are never
@@ -5038,7 +5036,7 @@ Public Sub RegisterCSVRead()
 
 2         ReDim ArgDescs(1 To 19)
 3         ArgDescs(1) = "The full name of the file, including the path; or the URL of a file (http:// or https://); or a " & _
-              "string of CSV text. If omitted, returns the version and the documentation's address."
+              "string of CSV text. If omitted, returns the version."
 4         ArgDescs(2) = "Letters from NDBETQK: N numbers, D dates, B Booleans, E Excel errors, T trim spaces, Q convert " & _
               "quoted fields too, K keep quotes. TRUE = NDB; FALSE (the default) = none. Or an array pairing " & _
               "columns with letters."
@@ -5104,7 +5102,7 @@ Public Sub RegisterCSVWrite()
 2         ReDim ArgDescs(1 To 10)
 3         ArgDescs(1) = "An array, a range or a single value. Elements may be strings, numbers, dates, Booleans, Empty, " & _
               "Excel errors or Null. A one-dimensional array is written as one column. If omitted, returns the " & _
-              "version and the documentation's address."
+              "version."
 4         ArgDescs(2) = "The full name of the file, including the path. Any existing file is overwritten. If omitted, " & _
               "the function returns the CSV text instead."
 5         ArgDescs(3) = "TRUE (the default) quotes all strings; FALSE only strings containing Delimiter, a double quote " & _

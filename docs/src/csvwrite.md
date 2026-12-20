@@ -8,7 +8,7 @@ CSVWrite([Data], [FileName], [QuoteAllStrings], [DateFormat], [DateTimeFormat], 
 
 |Argument|Description|
 |:-------|:----------|
-|`Data`|The data to write: an array, a range or a single value. Elements may be strings, numbers, dates, Booleans, Empty, Excel errors or Null (written as `NULL`). Errors are written with their English names, such as `#N/A`. A one-dimensional array is written as a single column. Call `CSVWrite` with no arguments to see which version you have (the add-in or the VBA module, and its version number) and the address of this documentation.|
+|`Data`|The data to write: an array, a range or a single value. Elements may be strings, numbers, dates, Booleans, Empty, Excel errors or Null (written as `NULL`). Errors are written with their English names, such as `#N/A`. A one-dimensional array is written as a single column. Call `CSVWrite` with no arguments to see which version you have.|
 |`FileName`|The full name of the file to write, including the path. Any existing file is overwritten. If omitted, `CSVWrite` returns the CSV text instead of writing a file.|
 |`QuoteAllStrings`|How strings are quoted. Other values (numbers, dates, Booleans and errors) are never quoted.<br/>1) `TRUE` (the default): every string is quoted.<br/>2) `FALSE`: only strings containing `Delimiter`, a double quote, a line feed or a carriage return are quoted.<br/>3) `"Raw"`: no string is quoted, and double quotes are not doubled, so the file may not be valid CSV.<br/><br/>With `TRUE` or `FALSE`, double quotes within strings are doubled.|
 |`DateFormat`|The format for dates without a time, as a VBA `Format` string. Defaults to `yyyy-mm-dd`, which `ISO` also means. Dates with a time use `DateTimeFormat`.|
