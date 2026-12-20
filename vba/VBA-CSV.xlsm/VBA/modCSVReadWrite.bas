@@ -3,8 +3,8 @@ Attribute VB_Name = "modCSVReadWrite"
 
 ' Copyright (C) 2025 - Philip Swannell
 ' License MIT (https://opensource.org/licenses/MIT)
-' Documentation: https://pgs62.github.io/VBA-CSV/
-' This version at: https://github.com/PGS62/VBA-CSV/releases/tag/v1.0.3
+' Documentation: https://pgs62.github.io/CSVReadWrite/
+' This version at: https://github.com/PGS62/CSVReadWrite/releases/tag/v1.0.4
 
 'Installation:
 '1) Import this module into your project (Open VBA Editor, Alt + F11; File > Import File).
@@ -30,12 +30,12 @@ Attribute VB_Name = "modCSVReadWrite"
 '5) An alternative (or additional) approach to providing help on CSVRead and CSVWrite is:
 '   a) Install Excel-DNA Intellisense. See https://github.com/Excel-DNA/IntelliSense#getting-started
 '   b) Copy the worksheet _Intellisense_ from
-'      https://github.com/PGS62/VBA-CSV/releases/download/v1.0.3/VBA-CSV-Intellisense.xlsx
+'      https://github.com/PGS62/CSVReadWrite/releases/download/v1.0.4/VBA-CSV-Intellisense.xlsx
 '      into the workbook that contains this VBA code.
 
 '6) If you envisage calling CSVRead and CSVWrite only from VBA code and not from worksheet formulas
 '   then consider changing constant m_ErrorStyle to be es_RaiseError.
-'   https://pgs62.github.io/VBA-CSV/stable/errors/
+'   https://pgs62.github.io/CSVReadWrite/stable/errors/
 
 Option Explicit
 
@@ -50,8 +50,8 @@ Private Const m_LBound As Long = 1
 
 'This module's version, which CSVRead() and CSVWrite() return when called with no arguments (see VersionLine).
 'Update it at each release, with the version in the header above.
-Private Const m_Version As String = "1.0.3"
-Private Const m_DocumentationURL As String = "https://pgs62.github.io/VBA-CSV/stable/"
+Private Const m_Version As String = "1.0.4"
+Private Const m_DocumentationURL As String = "https://pgs62.github.io/CSVReadWrite/stable/"
 
 'Set to True when debugging for more informative error description (i.e. with call stack).
 Private Const m_ErrorStringsEmbedCallStack As Boolean = False
@@ -5079,7 +5079,7 @@ Public Sub RegisterCSVRead()
 22        If Application.Name = "Microsoft Excel" Then
               Dim o As Object
 23            Set o = Application
-24            o.MacroOptions "CSVRead", Description, , , , , , , 0, "https://pgs62.github.io/VBA-CSV/stable/csvread/", ArgDescs
+24            o.MacroOptions "CSVRead", Description, , , , , , , 0, "https://pgs62.github.io/CSVReadWrite/stable/csvread/", ArgDescs
 25        End If
 26        Exit Sub
 
@@ -5123,7 +5123,7 @@ Public Sub RegisterCSVWrite()
 13        If Application.Name = "Microsoft Excel" Then
               Dim o As Object
 14            Set o = Application
-15            o.MacroOptions "CSVWrite", Description, , , , , , , 0, "https://pgs62.github.io/VBA-CSV/stable/csvwrite/", ArgDescs
+15            o.MacroOptions "CSVWrite", Description, , , , , , , 0, "https://pgs62.github.io/CSVReadWrite/stable/csvwrite/", ArgDescs
 16        End If
 17        Exit Sub
 

@@ -1,4 +1,5 @@
 ﻿Version	Date	Time	Author	Comment
+312	20-Dec-2026	13:29	Philip Swannell	Changes for VBA-CSV -> CSVReadWrite rename.
 311	17-Dec-2026	09:40	Philip Swannell	More ShowMissingsAs changes.
 310	17-Dec-2026	09:19	Philip Swannell	Default value for ShowMissingsAs is now zero length string when called from a worksheet, Empty when called from VBA.
 309	16-Dec-2026	18:54	Philip Swannell	Re-exported the workbook after Claude edits.

@@ -2,9 +2,9 @@ Attribute VB_Name = "modCSVXLUtils"
 
 ' VBA-CSV
 
-' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/VBA-CSV )
+' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/CSVReadWrite )
 ' License MIT (https://opensource.org/licenses/MIT)
-' Documentation: https://pgs62.github.io/VBA-CSV/
+' Documentation: https://pgs62.github.io/CSVReadWrite/
 
 Option Explicit
 'Functions that, in addition to CSVRead and CSVWrite, are called from the worksheets of this workbook _

@@ -26,7 +26,7 @@ if (-not (Test-Path $installedDll) -or
 }
 
 # What CSVRead() and CSVWrite() (no arguments) and the COM class's Version give.
-$versionLine = "CSVReadWrite $((Get-Item $installedDll).VersionInfo.ProductVersion) (C# add-in). Documentation: https://pgs62.github.io/VBA-CSV/stable/"
+$versionLine = "CSVReadWrite $((Get-Item $installedDll).VersionInfo.ProductVersion) (C# add-in). Documentation: https://pgs62.github.io/CSVReadWrite/stable/"
 
 # Each function returns one line per check: "name|observed", checked below.
 $vba = @'

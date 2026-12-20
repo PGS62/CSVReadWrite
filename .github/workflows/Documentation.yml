@@ -1,6 +1,6 @@
 name: Documentation
 # Builds the documentation site (docs/make.jl, with Documenter.jl) and publishes it to the
-# gh-pages branch: pushes to dev update https://pgs62.github.io/VBA-CSV/dev/, release tags
+# gh-pages branch: pushes to dev update https://pgs62.github.io/CSVReadWrite/dev/, release tags
 # update /stable. Tags must be pushed by a person (or with a deploy key): tags pushed by a
 # workflow's GITHUB_TOKEN don't trigger workflows.
 on:

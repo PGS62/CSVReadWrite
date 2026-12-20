@@ -29,4 +29,4 @@ Public Function CSVWrite(Optional ByVal Data As Variant, Optional ByVal FileName
           Optional ByVal TrueString As Variant = "True", Optional ByVal FalseString As Variant = "False") As String
 ```
 
-Source: [VBA](https://github.com/PGS62/VBA-CSV/blob/main/vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas) · [C#](https://github.com/PGS62/VBA-CSV/blob/main/dotnet-addin/CSVReadWrite.AddIn/src/Core/CsvWrite.cs)
+Source: [VBA](https://github.com/PGS62/CSVReadWrite/blob/main/vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas) · [C#](https://github.com/PGS62/CSVReadWrite/blob/main/dotnet-addin/CSVReadWrite.AddIn/src/Core/CsvWrite.cs)

@@ -45,10 +45,10 @@ AppId={{3F6D2A8E-5C41-4B7E-9A0D-8E2B7C1F4A63}
 AppName=CSVReadWrite
 AppVersion={#AppVersion}
 AppVerName=CSVReadWrite {#AppVersion}
-AppPublisher=github.com/PGS62/VBA-CSV
-AppPublisherURL=https://github.com/PGS62/VBA-CSV
-AppSupportURL=https://pgs62.github.io/VBA-CSV/
-AppUpdatesURL=https://github.com/PGS62/VBA-CSV/releases/latest
+AppPublisher=github.com/PGS62/CSVReadWrite
+AppPublisherURL=https://github.com/PGS62/CSVReadWrite
+AppSupportURL=https://pgs62.github.io/CSVReadWrite/
+AppUpdatesURL=https://github.com/PGS62/CSVReadWrite/releases/latest
 AppComments=Excel add-in for reading and writing CSV files
 UninstallDisplayName=CSVReadWrite (Excel add-in)
 ; Per user, no admin rights; Excel's own add-ins folder, so no folder to choose.
@@ -120,7 +120,7 @@ Root: HKCU; Subkey: "Software\Classes\TypeLib\{{#TypeLibGuid}\1.0\HELPDIR"; Valu
 Root: HKCU; Subkey: "Software\Classes\TypeLib\{{#TypeLibGuid}\1.0\0\win64"; ValueType: string; ValueName: ""; ValueData: "{app}\CSVReadWrite.AddIn.tlb"
 
 [Run]
-Filename: "https://pgs62.github.io/VBA-CSV/stable/"; Description: "Open the documentation"; Flags: postinstall shellexec nowait skipifsilent unchecked
+Filename: "https://pgs62.github.io/CSVReadWrite/stable/"; Description: "Open the documentation"; Flags: postinstall shellexec nowait skipifsilent unchecked
 
 [Code]
 const
@@ -284,7 +284,7 @@ begin
     begin
       SuppressibleMsgBox('This PC has 32-bit Excel. CSVReadWrite needs 64-bit Excel (the default for Microsoft 365), ' +
         'so it has not been installed.' + #13#10#13#10 +
-        'For 32-bit Excel, use the VBA version instead: see https://pgs62.github.io/VBA-CSV/', mbError, MB_OK, IDOK);
+        'For 32-bit Excel, use the VBA version instead: see https://pgs62.github.io/CSVReadWrite/', mbError, MB_OK, IDOK);
       Exit;
     end;
     if GetVersionNumbers(ExcelPath, MS, LS) then

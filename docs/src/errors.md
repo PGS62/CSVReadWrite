@@ -5,7 +5,7 @@ So, to get robust error handling from VBA, you should wrap calls to `CSVRead` an
 ```vba
 FileContents = ThrowIfError(CSVRead("c:\path\filename.csv"))
 ```
-[source](https://github.com/PGS62/VBA-CSV/blob/main/vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas)
+[source](https://github.com/PGS62/CSVReadWrite/blob/main/vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas)
 
 An alternative approach is to change the constant `m_ErrorStyle` (at the top of module `modCSVReadWrite`) from `es_ReturnString` to `es_RaiseError`, but in that case calls from spreadsheet formulas will return `#VALUE!` if any error happens, with no description provided.
 

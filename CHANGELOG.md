@@ -1,10 +1,20 @@
 # Changelog
 
+## [v1.0.4] - 2026-12-20
+
+### Changed
+
+- **The repository is now called CSVReadWrite,** to match the project's name: https://github.com/PGS62/CSVReadWrite. The documentation has moved with it, to https://pgs62.github.io/CSVReadWrite/. The old addresses still work: GitHub redirects the repository's, and the documentation's old pages redirect to the new ones, so the help links in earlier releases keep working. This release's add-in, VBA module and installer use the new addresses.
+
+### Documentation
+
+- Shorter help for `CSVRead`'s `FileName` and `CSVWrite`'s `Data`: called with no arguments, the functions say which version you have.
+
 ## [v1.0.3] - 2026-12-17
 
 ### Changed
 
-- **The add-in is installed from a zip again, as in 1.0.0 and 1.0.1, rather than with the setup program that 1.0.2 introduced.** Microsoft Defender flagged `CSVReadWrite-Setup-1.0.2.exe` as `Trojan:Win32/Bearfoos.B!ml`. That is a false positive: the `!ml` means a guess by Defender's machine-learning model, the files it installs are the same as in the zip and pass Defender's scan, and it is built reproducibly from the public source code. But Defender deletes the download, so the setup program has been withdrawn. To install, download `CSVReadWrite-<version>.zip`, extract it and double-click `Install.cmd`: see [Installing the C# add-in](https://pgs62.github.io/VBA-CSV/stable/install-addin/). This replaces an installation made with the 1.0.2 setup program. Otherwise 1.0.3 is the same as 1.0.2.
+- **The add-in is installed from a zip again, as in 1.0.0 and 1.0.1, rather than with the setup program that 1.0.2 introduced.** Microsoft Defender flagged `CSVReadWrite-Setup-1.0.2.exe` as `Trojan:Win32/Bearfoos.B!ml`. That is a false positive: the `!ml` means a guess by Defender's machine-learning model, the files it installs are the same as in the zip and pass Defender's scan, and it is built reproducibly from the public source code. But Defender deletes the download, so the setup program has been withdrawn. To install, download `CSVReadWrite-<version>.zip`, extract it and double-click `Install.cmd`: see [Installing the C# add-in](https://pgs62.github.io/CSVReadWrite/stable/install-addin/). This replaces an installation made with the 1.0.2 setup program. Otherwise 1.0.3 is the same as 1.0.2.
 
 ## [v1.0.2] - 2026-12-17
 
@@ -12,7 +22,7 @@
 
 - **In a worksheet formula, `CSVRead`'s `ShowMissingsAs` now defaults to an empty string instead of Empty.** Empty fields, and the padding added to short lines, used to show as 0, and functions such as `AVERAGE` counted them: for a spilled column holding 1, a missing value and 3, `=AVERAGE(A1#)` gave 1.33 rather than 2. They now show as empty cells, which `AVERAGE`, `SUM` and `COUNT` ignore. A blank cell given as `ShowMissingsAs` also means the empty string. This applies to both the add-in and the VBA module. Called from VBA, the default is still Empty. Formulas that do arithmetic on a missing value, such as `=B2+1`, now give `#VALUE!` there; to get the old results, give `ShowMissingsAs` as 0.
 - **`=CSVRead()` and `=CSVWrite()`, with no arguments, say which version you have,** for example `CSVReadWrite 1.0.2 (C# add-in). Documentation: https://pgs62.github.io/VBA-CSV/stable/`, or `(VBA module)` for the VBA version. They used to return an empty string (the add-in) or `#VALUE!` (the VBA module). Only a missing argument does this: a blank cell or `""` behaves as before. From VBA, the add-in's `CSVReadWrite.ComServer` object has a `Version` method that returns the same line, and the VBA module's `CSVRead()` and `CSVWrite()` do too, since `FileName` and `Data` are now optional.
-- **The add-in has a proper installer.** Download `CSVReadWrite-Setup-<version>.exe` and run it, instead of extracting a zip and running `Install.cmd`. It installs as before, for you alone and with no administrator rights, asks you to close Excel if it's running, and uninstalls from Settings > Apps. It replaces an installation made with the zip. Like the add-in, it is reproducible: see [Security](https://pgs62.github.io/VBA-CSV/stable/security/).
+- **The add-in has a proper installer.** Download `CSVReadWrite-Setup-<version>.exe` and run it, instead of extracting a zip and running `Install.cmd`. It installs as before, for you alone and with no administrator rights, asks you to close Excel if it's running, and uninstalls from Settings > Apps. It replaces an installation made with the zip. Like the add-in, it is reproducible: see [Security](https://pgs62.github.io/CSVReadWrite/stable/security/).
 - **The project is now called CSVReadWrite,** the name the add-in already had, rather than VBA-CSV. The repository and the documentation's addresses are unchanged.
 
 ## [v1.0.1] - 2026-12-16
@@ -20,7 +30,7 @@
 ### Changed
 
 - **The add-in's worksheet function `CSVRead` no longer has a `HeaderRow` argument.** `HeaderRow` receives the header row in VBA, which a worksheet formula can't do, so on a worksheet it was ignored; it no longer appears in the Function Wizard or in IntelliSense. VBA code that calls the add-in still has it, as does the VBA module.
-- **An argument of the wrong type gives an error that says which argument and what it was, instead of `#VALUE!`.** For example, `CSVRead` with `NumRows` as `#NAME?` used to show `#VALUE!` and now returns `#CSVRead: NumRows must be a whole number, but is #NAME?!`. This applies to the worksheet functions of both the add-in and the VBA module. For the VBA module, the arguments that had been declared `String`, `Boolean` or `Long` are now declared `Variant` and checked inside the function, so VBA code that passes one of the wrong type gets an error string back, which [`ThrowIfError`](https://pgs62.github.io/VBA-CSV/stable/errors/) turns into an error, rather than a "Type mismatch" error at the call. VBA code that calls the add-in is unchanged: the add-in's COM class keeps its typed arguments, and VBA converts values to those types as before.
+- **An argument of the wrong type gives an error that says which argument and what it was, instead of `#VALUE!`.** For example, `CSVRead` with `NumRows` as `#NAME?` used to show `#VALUE!` and now returns `#CSVRead: NumRows must be a whole number, but is #NAME?!`. This applies to the worksheet functions of both the add-in and the VBA module. For the VBA module, the arguments that had been declared `String`, `Boolean` or `Long` are now declared `Variant` and checked inside the function, so VBA code that passes one of the wrong type gets an error string back, which [`ThrowIfError`](https://pgs62.github.io/CSVReadWrite/stable/errors/) turns into an error, rather than a "Type mismatch" error at the call. VBA code that calls the add-in is unchanged: the add-in's COM class keeps its typed arguments, and VBA converts values to those types as before.
 - **Arguments are no longer converted from one type to another.** A number given for a string argument such as `Comment` or `DateFormat`, a number or a string for a TRUE/FALSE argument such as `IgnoreRepeated`, or a string, TRUE/FALSE or a number with a fractional part for a whole-number argument such as `NumRows`, is now an error. Before, as VBA does, `IgnoreRepeated` of 100 meant TRUE, `NumRows` of `"2"` meant 2, and `NumRows` of 2.5 was rounded to 2, which could hide a mistake. An omitted argument or a blank cell still means the default.
 - Some existing error messages now say what the argument was too: `Delimiter`, `SkipToCol` and `NumCols`, and a `TrueStrings`, `FalseStrings` or `MissingStrings` that isn't a string.
 
@@ -30,7 +40,7 @@
 
 ### Documentation
 
-New pages: [Performance](https://pgs62.github.io/VBA-CSV/stable/performance/), timing the add-in, the VBA module and Excel's `IMPORTCSV`, and [CSVRead or IMPORTCSV](https://pgs62.github.io/VBA-CSV/stable/importcsv/), comparing what they do. The `CSVRead` and `CSVWrite` pages show the syntax in Microsoft's style, and the Errors page covers calling the add-in from VBA.
+New pages: [Performance](https://pgs62.github.io/CSVReadWrite/stable/performance/), timing the add-in, the VBA module and Excel's `IMPORTCSV`, and [CSVRead or IMPORTCSV](https://pgs62.github.io/CSVReadWrite/stable/importcsv/), comparing what they do. The `CSVRead` and `CSVWrite` pages show the syntax in Microsoft's style, and the Errors page covers calling the add-in from VBA.
 
 ## [v1.0.0] - 2026-12-15
 
@@ -47,14 +57,14 @@ On large files the add-in's `CSVRead` is about three to four times faster than t
 
 **If you use the VBA module and install the add-in, remove the module** (or unload the `.xlam` that holds it). Worksheet formulas then call the add-in, which has the same function names. While both are loaded, which one a formula calls depends on how and when it was entered. Formulas saved in a workbook while the functions came from an `.xlam` show `#NAME?` once the `.xlam` is gone: remove the `.xlam`'s path in front of the function name, for example with Find and Replace. VBA code that calls the module's functions is not affected.
 
-The add-in passes the same tests as the VBA, apart from a few deliberate differences, described in full in [Add-in or VBA module](https://pgs62.github.io/VBA-CSV/stable/differences/):
+The add-in passes the same tests as the VBA, apart from a few deliberate differences, described in full in [Add-in or VBA module](https://pgs62.github.io/CSVReadWrite/stable/differences/):
 
 - **`CSVWrite` writes every number at full precision**, using the fewest digits that read back as exactly the same number. VBA's `CStr` keeps 15 significant digits. So the add-in writes `0.1 + 0.2` as `0.30000000000000004`, where the VBA writes `0.3`.
 - **`CSVRead` reads numbers more strictly**, and rounds them correctly. Thousands separators (`1,000`), a `D` exponent (`1D3`), a trailing sign (`1-`), and tabs around the number are no longer read as numbers. The VBA's `CDbl` accepts these, but what it makes of them depends on the PC's regional settings.
 - **From a worksheet, a result too big for Excel is an error that says so.** Excel shows `#VALUE!` for an array of more than 53,687,091 cells.
 - **From VBA, pass `""` rather than `vbNullString`.** `vbNullString`, and a `String` variable that has never been assigned, reach the add-in as if the argument had been omitted. This matters for `ShowMissingsAs`.
 
-To install it, download `CSVReadWrite-1.0.0.zip` from this release, extract it, and double-click `Install.cmd`. See [Installing the C# add-in](https://pgs62.github.io/VBA-CSV/stable/install-addin/) and, for what the installer does and how to check the download, [Security](https://pgs62.github.io/VBA-CSV/stable/security/).
+To install it, download `CSVReadWrite-1.0.0.zip` from this release, extract it, and double-click `Install.cmd`. See [Installing the C# add-in](https://pgs62.github.io/CSVReadWrite/stable/install-addin/) and, for what the installer does and how to check the download, [Security](https://pgs62.github.io/CSVReadWrite/stable/security/).
 
 ### New in CSVWrite
 
@@ -116,7 +126,7 @@ Each of these needs an unusual file or combination of arguments. A user meeting 
 
 ### Documentation
 
-The documentation has moved from the README to a [documentation site](https://pgs62.github.io/VBA-CSV/), with new pages on installing the add-in and the VBA module, how the add-in and the VBA module differ, testing and security.
+The documentation has moved from the README to a [documentation site](https://pgs62.github.io/CSVReadWrite/), with new pages on installing the add-in and the VBA module, how the add-in and the VBA module differ, testing and security.
 
 The help text for both functions has been rewritten, in the VBA code, on the site, in Excel's Function Wizard and in the IntelliSense. In the Function Wizard, "Help on this function" now opens the function's page on the site, for the add-in and for the VBA module (once `RegisterCSVRead` and `RegisterCSVWrite` have run). In the add-in's IntelliSense, the function's name links to the same page.
 
@@ -153,7 +163,7 @@ In this version, `CSVRead` throws a more informative error message than previous
 
 ## [v0.27] - 2023-02-24
 
-- Two constants now control the parsing of dates with two-digit years, as described [here](https://pgs62.github.io/VBA-CSV/stable/notes/#Two-digit-years).
+- Two constants now control the parsing of dates with two-digit years, as described [here](https://pgs62.github.io/CSVReadWrite/stable/notes/#Two-digit-years).
 - Fixes a bug in `CSVRead` where a string such as "1-May-2023" (date order `D-M-Y`) would be read as a date even if `DateFormat` was set to `M-D-Y`.
 
 ## [v0.26] - 2023-02-06
@@ -179,7 +189,7 @@ Earlier versions did not work correctly if the [Office Display language](https:/
 
 This release has improved performance for large files.
 
-`CSVRead` execution time is reduced by approximately 35% for large files in this release. This results from switching from using `Scripting.TextStream` to using `ADODB.Stream` for the low-level task of reading data from disk into a string variable (and working around the [performance shortcoming](https://mskb.pkisolutions.com/kb/280067) of the latter). The relevant method is [`ReadAllFromStream`](https://github.com/PGS62/VBA-CSV/blob/d890c91b18a9a66723bf9fa1c4592dbc934608c3/vba/VBA-CSV.xlsm/modCSVReadWrite.bas#L565).
+`CSVRead` execution time is reduced by approximately 35% for large files in this release. This results from switching from using `Scripting.TextStream` to using `ADODB.Stream` for the low-level task of reading data from disk into a string variable (and working around the [performance shortcoming](https://mskb.pkisolutions.com/kb/280067) of the latter). The relevant method is [`ReadAllFromStream`](https://github.com/PGS62/CSVReadWrite/blob/d890c91b18a9a66723bf9fa1c4592dbc934608c3/vba/VBA-CSV.xlsm/modCSVReadWrite.bas#L565).
 
 The largest file in [RDatasets](https://github.com/vincentarelbundock/Rdatasets) is 76Mb in size and has 1.4 million rows and seven columns. Time to execute `CSVRead("C:\Projects\RDatasets\csv\openintro\military.csv")` falls from 22 seconds using v0.4 to 14 seconds using v0.22.
 

@@ -241,16 +241,16 @@ function Register-Uninstaller {
     param([string]$Folder, [string]$Version)
     $script = Join-Path $Folder "Install.ps1"
     $powershell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
-    $url = "https://github.com/PGS62/VBA-CSV"
+    $url = "https://github.com/PGS62/CSVReadWrite"
     $sizeKb = [int][math]::Ceiling(((Get-ChildItem -Path $Folder -File | Measure-Object -Property Length -Sum).Sum) / 1KB)
 
     if (-not (Test-Path -Path $UninstallKey)) { New-Item -Path $UninstallKey -Force | Out-Null }
     Set-ItemProperty -Path $UninstallKey -Name "DisplayName" -Value $ProductName
     Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value $Version
-    Set-ItemProperty -Path $UninstallKey -Name "Publisher" -Value "github.com/PGS62/VBA-CSV"
+    Set-ItemProperty -Path $UninstallKey -Name "Publisher" -Value "github.com/PGS62/CSVReadWrite"
     Set-ItemProperty -Path $UninstallKey -Name "Comments" -Value "Excel add-in for reading and writing CSV files"
     Set-ItemProperty -Path $UninstallKey -Name "URLInfoAbout" -Value $url
-    Set-ItemProperty -Path $UninstallKey -Name "HelpLink" -Value "https://pgs62.github.io/VBA-CSV/"
+    Set-ItemProperty -Path $UninstallKey -Name "HelpLink" -Value "https://pgs62.github.io/CSVReadWrite/"
     Set-ItemProperty -Path $UninstallKey -Name "InstallLocation" -Value $Folder
     Set-ItemProperty -Path $UninstallKey -Name "InstallDate" -Value (Get-Date -Format "yyyyMMdd")
     Set-ItemProperty -Path $UninstallKey -Name "UninstallString" `

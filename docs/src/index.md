@@ -1,7 +1,7 @@
 # CSVReadWrite
 Fast and convenient CSV reading and writing for Excel spreadsheets and VBA, inspired by R's [fread](https://www.rdocumentation.org/packages/data.table/versions/1.14.0/topics/fread), and [Julia](https://julialang.org/)'s [CSV.jl](https://csv.juliadata.org/stable/). CSVReadWrite was previously called VBA-CSV.
 
-The code, issues and releases are on [GitHub](https://github.com/PGS62/VBA-CSV).
+The code, issues and releases are on [GitHub](https://github.com/PGS62/CSVReadWrite).
 
 Two functions, [`CSVRead`](csvread.md) and [`CSVWrite`](csvwrite.md), read a CSV file into an array and write an array to a CSV file. In a worksheet formula or in VBA, `CSVRead` returns the file's contents as an array, converting numbers, dates and Booleans as you choose.
 
@@ -37,4 +37,4 @@ I wrote versions 0.1 to 0.32 myself, between July 2021 and September 2025. After
 ## About
 Author: Philip Swannell  
 Licence: MIT  
-[![Github All Releases](https://img.shields.io/github/downloads/PGS62/VBA-CSV/total.svg)](https://github.com/PGS62/VBA-CSV/releases)
+[![Github All Releases](https://img.shields.io/github/downloads/PGS62/CSVReadWrite/total.svg)](https://github.com/PGS62/CSVReadWrite/releases)

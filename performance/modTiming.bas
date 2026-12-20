@@ -3,7 +3,7 @@ Attribute VB_Name = "modTiming"
 
 ' Copyright (C) 2026 - Philip Swannell
 ' License MIT (https://opensource.org/licenses/MIT)
-' Documentation: https://pgs62.github.io/VBA-CSV/
+' Documentation: https://pgs62.github.io/CSVReadWrite/
 
 ' Times three ways of reading a CSV file into a worksheet, each entered as a formula in cell A1 of
 ' the first worksheet:

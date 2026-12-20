@@ -11,7 +11,7 @@ Attribute VB_Exposed = False
 
 ' Copyright (C) 2026 - Philip Swannell
 ' License MIT (https://opensource.org/licenses/MIT)
-' Documentation: https://pgs62.github.io/VBA-CSV/
+' Documentation: https://pgs62.github.io/CSVReadWrite/
 
 ' Passes Excel's AfterCalculate event to modTiming. See the comments at the top of modTiming.
 

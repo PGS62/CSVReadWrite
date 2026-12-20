@@ -15,7 +15,7 @@ checks below are the alternative.
 
 ## What the installer does
 
-The installer, [`Install.ps1`](https://github.com/PGS62/VBA-CSV/blob/main/dotnet-addin/installer/Install.ps1),
+The installer, [`Install.ps1`](https://github.com/PGS62/CSVReadWrite/blob/main/dotnet-addin/installer/Install.ps1),
 is a PowerShell script of about 400 lines that you can read before running. (`Install.cmd`, which
 you double-click, just runs it.) It needs no administrator rights and changes nothing outside your
 own Windows user profile:
@@ -47,7 +47,7 @@ below).
 ## What the add-in does
 
 The add-in's source code is in
-[`dotnet-addin/CSVReadWrite.AddIn/src`](https://github.com/PGS62/VBA-CSV/tree/main/dotnet-addin/CSVReadWrite.AddIn/src).
+[`dotnet-addin/CSVReadWrite.AddIn/src`](https://github.com/PGS62/CSVReadWrite/tree/main/dotnet-addin/CSVReadWrite.AddIn/src).
 When it runs, it:
 
 * reads the files you pass to `CSVRead`, and writes the files you pass to `CSVWrite`;
@@ -66,14 +66,14 @@ add-ins in C#.
 ## Checking your download
 
 Each release lists, in its release notes on the
-[releases page](https://github.com/PGS62/VBA-CSV/releases), the SHA-256 hash of the zip you
+[releases page](https://github.com/PGS62/CSVReadWrite/releases), the SHA-256 hash of the zip you
 download and of each of the three add-in files in it. A hash is a fingerprint of a file: change a
 single byte of the file and the hash changes completely. To check the zip, run this in PowerShell
 in the folder you downloaded it to (with the right version number), and compare the result with
 the release notes:
 
 ```powershell
-Get-FileHash CSVReadWrite-1.0.3.zip
+Get-FileHash CSVReadWrite-1.0.4.zip
 ```
 
 and to check the add-in files, run this in the folder you extracted:
@@ -90,7 +90,7 @@ published source code. The next section does.
 
 The build is reproducible: built from the same source code with the same tools, the add-in comes
 out byte for byte the same on any computer. Every change to the repository is rebuilt this way by
-an [automated check](https://github.com/PGS62/VBA-CSV/actions/workflows/reproducible-addin.yml),
+an [automated check](https://github.com/PGS62/CSVReadWrite/actions/workflows/reproducible-addin.yml),
 which fails unless the result is identical to the files in the repository. So you can build the
 add-in from source and then either install your own build, or compare its hashes with the release
 notes.
@@ -99,11 +99,11 @@ You need [Git for Windows](https://git-scm.com/download/win) and the .NET SDK ve
 **8.0.427** exactly (from Microsoft's
 [.NET 8.0 downloads](https://dotnet.microsoft.com/download/dotnet/8.0); a different version may
 produce a different, though equally valid, file). Excel isn't needed for the build. Then, in
-PowerShell, with `v1.0.3` replaced by the release you want:
+PowerShell, with `v1.0.4` replaced by the release you want:
 
 ```powershell
 git config --global core.autocrlf true
-git clone --branch v1.0.3 https://github.com/PGS62/VBA-CSV.git
+git clone --branch v1.0.4 https://github.com/PGS62/CSVReadWrite.git
 cd VBA-CSV\dotnet-addin\CSVReadWrite.AddIn
 dotnet build -c Release
 cd ..

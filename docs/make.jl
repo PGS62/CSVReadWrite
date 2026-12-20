@@ -23,7 +23,7 @@ for f in readdir(joinpath(ROOT, "images"))
 end
 # The changelog's links to files in the repository are relative, so point them at GitHub.
 changelog = read(joinpath(ROOT, "CHANGELOG.md"), String)
-changelog = replace(changelog, r"\]\((?!https?:|#)([^)]+)\)" => s"](https://github.com/PGS62/VBA-CSV/blob/main/\1)")
+changelog = replace(changelog, r"\]\((?!https?:|#)([^)]+)\)" => s"](https://github.com/PGS62/CSVReadWrite/blob/main/\1)")
 write(joinpath(SRC, "changelog.md"), changelog)
 
 makedocs(;
@@ -31,7 +31,7 @@ makedocs(;
     authors = "Philip Swannell",
     format = Documenter.HTML(;
         prettyurls = get(ENV, "CI", "false") == "true",
-        canonical = "https://pgs62.github.io/VBA-CSV/stable/",
+        canonical = "https://pgs62.github.io/CSVReadWrite/stable/",
         edit_link = "dev",
         size_threshold = 400_000,
         # The site has no version of its own (it isn't a package): use the release tag, if any.
@@ -71,11 +71,11 @@ for (dir, _, files) in walkdir(joinpath(@__DIR__, "build")), f in files
     end
 end
 
-# Publishes to the gh-pages branch, served by GitHub Pages at https://pgs62.github.io/VBA-CSV/
+# Publishes to the gh-pages branch, served by GitHub Pages at https://pgs62.github.io/CSVReadWrite/
 # - only when run by GitHub Actions (.github/workflows/Documentation.yml); run locally, it does
 # nothing. Pushes to dev update /dev; release tags (v1.0.0 etc.) update /stable.
 deploydocs(;
-    repo = "github.com/PGS62/VBA-CSV.git",
+    repo = "github.com/PGS62/CSVReadWrite.git",
     devbranch = "dev",
     push_preview = false,
 )

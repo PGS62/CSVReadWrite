@@ -1077,7 +1077,7 @@ namespace CSVReadWrite.AddIn.TestHarness
             // the IntelliSense tooltip, open the function's page on the documentation site.
             foreach (string name in new[] { "CSVRead", "CSVWrite" })
             {
-                string expected = "https://pgs62.github.io/VBA-CSV/stable/" + name.ToLowerInvariant() + "/!0";
+                string expected = "https://pgs62.github.io/CSVReadWrite/stable/" + name.ToLowerInvariant() + "/!0";
                 var fa = (ExcelDna.Integration.ExcelFunctionAttribute)Attribute.GetCustomAttribute(
                     typeof(WorksheetFunctions).GetMethod(name), typeof(ExcelDna.Integration.ExcelFunctionAttribute));
                 Check("Help topic of " + name, fa.HelpTopic == expected, fa.HelpTopic);
@@ -1145,7 +1145,7 @@ namespace CSVReadWrite.AddIn.TestHarness
         {
             string version = ((System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
                 typeof(ComServer).Assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute))).InformationalVersion;
-            string expected = "CSVReadWrite " + version + " (C# add-in). Documentation: https://pgs62.github.io/VBA-CSV/stable/";
+            string expected = "CSVReadWrite " + version + " (C# add-in). Documentation: https://pgs62.github.io/CSVReadWrite/stable/";
             // A method, not a property: Update-Dist.ps1's type library copies methods only. VBA calls
             // it in the same way, as CSV.Version.
             var method = typeof(ICSVReadWriteComServer).GetMethod("Version", Type.EmptyTypes);

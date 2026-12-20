@@ -46,7 +46,7 @@ Function CodeToRegister(FunctionName, Description As String, ArgDescs)
     code = code & "        Dim o As Object" & vbLf
     code = code & "        Set o = Application" & vbLf
     'HelpContextID 0 and a web address as HelpFile: "Help on this function" opens the function's documentation page
-    code = code & "        o.MacroOptions """ & FunctionName & """, Description, , , , , , , 0, ""https://pgs62.github.io/VBA-CSV/stable/" & LCase$(FunctionName) & "/"", ArgDescs" & vbLf
+    code = code & "        o.MacroOptions """ & FunctionName & """, Description, , , , , , , 0, ""https://pgs62.github.io/CSVReadWrite/stable/" & LCase$(FunctionName) & "/"", ArgDescs" & vbLf
     code = code & "    End If" & vbLf
     
     code = code & "    Exit Sub" & vbLf & vbLf
@@ -238,7 +238,7 @@ End Function
 Function MarkdownHelp(SourceFile As String, FunctionName As String, ByVal FunctionDescription As String, _
         ArgNames, ArgDescriptions, Optional Replacements)
 
-          Const RepoUrl As String = "https://github.com/PGS62/VBA-CSV/blob/main/"
+          Const RepoUrl As String = "https://github.com/PGS62/CSVReadWrite/blob/main/"
           Dim Declaration As String
           Dim Hlp As String
           Dim i As Long

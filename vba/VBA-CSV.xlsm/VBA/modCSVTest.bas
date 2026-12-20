@@ -1,9 +1,9 @@
 Attribute VB_Name = "modCSVTest"
 ' VBA-CSV
 
-' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/VBA-CSV )
+' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/CSVReadWrite )
 ' License MIT (https://opensource.org/licenses/MIT)
-' Documentation: https://pgs62.github.io/VBA-CSV/
+' Documentation: https://pgs62.github.io/CSVReadWrite/
 
 Option Explicit
 Private m_NumPassed As Long
@@ -9259,7 +9259,7 @@ End Sub
 '"(C# add-in)" for the add-in.
 Private Function VersionPattern() As String
     VersionPattern = "CSVReadWrite #.#.#* (" & IIf(g_Implementation = impl_COM, "C[#] add-in", "VBA module") & _
-        "). Documentation: https://pgs62.github.io/VBA-CSV/stable/"
+        "). Documentation: https://pgs62.github.io/CSVReadWrite/stable/"
 End Function
 
 'A cell's value for test messages: "Empty", "Error 2015" or the text with line feeds shown as <LF>.

@@ -29,7 +29,7 @@ $commit = git -C $PSScriptRoot rev-parse --short HEAD
 Write-Output "### SHA-256 hashes"
 Write-Output ""
 Write-Output "Built from commit $commit. To check a downloaded file, run ``Get-FileHash <file>`` in PowerShell;"
-Write-Output "to check the build itself, see https://pgs62.github.io/VBA-CSV/stable/security/."
+Write-Output "to check the build itself, see https://pgs62.github.io/CSVReadWrite/stable/security/."
 Write-Output ""
 Write-Output '```'
 foreach ($f in $files) {

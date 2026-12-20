@@ -35,4 +35,4 @@ For small files, all three are quick enough that the difference hardly matters. 
 
 **The PC** had a 12th Gen Intel Core i7-12700 and 16 GB of memory, running Windows 11 and 64-bit Microsoft 365 Excel, build 16.0.20625, with add-in version 1.0.0. `IMPORTCSV` was then a preview function, in Excel's Beta Channel, so its speed may change.
 
-The code, and the results of each run, are in the [performance](https://github.com/PGS62/VBA-CSV/tree/main/performance) folder. `Run-Timings.ps1` makes the files and runs the timings in an Excel of its own; `New-TimingsChart.ps1` draws the chart.
+The code, and the results of each run, are in the [performance](https://github.com/PGS62/CSVReadWrite/tree/main/performance) folder. `Run-Timings.ps1` makes the files and runs the timings in an Excel of its own; `New-TimingsChart.ps1` draws the chart.

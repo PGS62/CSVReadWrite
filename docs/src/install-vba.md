@@ -11,7 +11,7 @@ with both installed a worksheet formula might call either one.
 
 ## Installing
 
-1. Download `modCSVReadWrite.bas` from the [latest release](https://github.com/PGS62/VBA-CSV/releases).
+1. Download `modCSVReadWrite.bas` from the [latest release](https://github.com/PGS62/CSVReadWrite/releases).
 2. Import `modCSVReadWrite.bas` into your project (Open VBA Editor, `Alt + F11`; File > Import File).
 3. Add three references (In VBA Editor Tools > References)
    * `Microsoft Scripting Runtime`  
@@ -27,4 +27,4 @@ Private Sub Workbook_Open()
     RegisterCSVWrite
 End Sub
 ```
-5. Alternatively (or in addition), install [Excel-DNA Intellisense](https://github.com/Excel-DNA/IntelliSense) and copy the worksheet `_Intellisense_` from `VBA-CSV-Intellisense.xlsx` (in the [latest release](https://github.com/PGS62/VBA-CSV/releases)) into the same workbook into which you copied `modCSVReadWrite`.
+5. Alternatively (or in addition), install [Excel-DNA Intellisense](https://github.com/Excel-DNA/IntelliSense) and copy the worksheet `_Intellisense_` from `VBA-CSV-Intellisense.xlsx` (in the [latest release](https://github.com/PGS62/CSVReadWrite/releases)) into the same workbook into which you copied `modCSVReadWrite`.

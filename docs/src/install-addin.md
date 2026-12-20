@@ -19,7 +19,7 @@ module, see [Moving from the VBA version](#Moving-from-the-VBA-version) below.
 
 1. Close Excel.
 2. Download `CSVReadWrite-<version>.zip` from the
-   [latest release](https://github.com/PGS62/VBA-CSV/releases/latest).
+   [latest release](https://github.com/PGS62/CSVReadWrite/releases/latest).
 3. If you like, check the download: in PowerShell, run `Get-FileHash` on the zip, and compare the
    result with the hash in the release notes. The [Security](security.md) page explains this,
    and what the installer and the add-in do.
@@ -28,7 +28,7 @@ module, see [Moving from the VBA version](#Moving-from-the-VBA-version) below.
    because it was downloaded and isn't signed by a publisher it knows. A window shows the
    installer's progress, ending "CSVReadWrite ... is installed".
 6. Start Excel. To check that the add-in is working, enter `=CSVRead()` in a cell. It shows the
-   version you have, for example `CSVReadWrite 1.0.3 (C# add-in). Documentation: ...`. (In a
+   version you have, for example `CSVReadWrite 1.0.4 (C# add-in). Documentation: ...`. (In a
    workbook that still holds the VBA module, it may say `(VBA module)` instead: see
    [Moving from the VBA version](#Moving-from-the-VBA-version).)
 

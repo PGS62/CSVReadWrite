@@ -9,7 +9,7 @@ namespace CSVReadWrite.AddIn
     internal static class AddInInfo
     {
         // The documentation site; /stable/ is the latest release's documentation.
-        internal const string DocumentationUrl = "https://pgs62.github.io/VBA-CSV/stable/";
+        internal const string DocumentationUrl = "https://pgs62.github.io/CSVReadWrite/stable/";
 
         // AssemblyInformationalVersion, in AssemblyInfo.cs.
         internal static readonly string Version = ((AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
