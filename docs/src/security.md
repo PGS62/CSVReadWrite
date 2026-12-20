@@ -51,14 +51,21 @@ The add-in's source code is in
 When it runs, it:
 
 * reads the files you pass to `CSVRead`, and writes the files you pass to `CSVWrite`;
-* connects to the internet only when the `FileName` you give `CSVRead` is a web address, to
-  download that file to `%TEMP%\CSVReadWrite\Downloads`;
+* connects to the internet only when you ask it to:
+  * when the `FileName` you give `CSVRead` is a web address, to download that file to
+    `%TEMP%\CSVReadWrite\Downloads`;
+  * when you call `CSVRead` or `CSVWrite` with no arguments (or the `Version` method from VBA), to
+    see whether a later version has been released. It reads one small file from this
+    documentation site,
+    [`versions.js`](https://pgs62.github.io/CSVReadWrite/versions.js), which names the latest
+    release. It never checks at any other time, for example when Excel starts;
 * reads your Windows date settings (`HKEY_CURRENT_USER\Control Panel\International`), to
   interpret dates in the way Excel does;
 * writes one file, `CSVReadWrite.AddIn64-packed.intellisense.xml`, next to itself, holding the
   function descriptions shown as you type a formula.
 
-It sends no data anywhere, checks for no updates and collects no usage statistics. Apart from the
+It sends no data anywhere, installs no updates and collects no usage statistics. (Like any web
+request, reading `versions.js` tells GitHub, which hosts this site, your IP address.) Apart from the
 .NET Framework that comes with Windows, it uses one library, [Excel-DNA](https://excel-dna.net/)
 (version 1.9.0, with Excel-DNA IntelliSense), which is open source and widely used to write Excel
 add-ins in C#.

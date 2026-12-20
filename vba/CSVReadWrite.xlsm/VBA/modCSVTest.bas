@@ -9255,11 +9255,11 @@ ErrHandler:
 End Sub
 
 'The line that CSVRead() and CSVWrite() return when called with no arguments, as a Like pattern, for the
-'implementation being tested: "CSVReadWrite <version> (VBA module). Documentation: <address>", or
-'"(C# add-in)" for the add-in.
+'implementation being tested: "CSVReadWrite <version> (VBA module). <sentence on later versions> Documentation:
+'<address>", or "(C# add-in)" for the add-in. The middle sentence depends on the latest release and the connection.
 Private Function VersionPattern() As String
     VersionPattern = "CSVReadWrite #.#.#* (" & IIf(g_Implementation = impl_COM, "C[#] add-in", "VBA module") & _
-        "). Documentation: https://pgs62.github.io/CSVReadWrite/stable/"
+        "). *. Documentation: https://pgs62.github.io/CSVReadWrite/stable/"
 End Function
 
 'A cell's value for test messages: "Empty", "Error 2015" or the text with line feeds shown as <LF>.
@@ -9283,6 +9283,9 @@ Public Sub Test334(Folder As String)
 
     On Error GoTo ErrHandler
     Debug.Print "Running test 334"
+    'In a formula the add-in checks for a later version in the background, showing #N/A meanwhile; but once the
+    'COM class has checked (it waits for the answer) the formulas give the line at once.
+    If g_Implementation = impl_COM Then Observed = CreateObject("CSVReadWrite.ComServer").Version
     shHiddenSheet.Unprotect
     shHiddenSheet.UsedRange.Clear
     shHiddenSheet.Range("A1").Formula2 = "=" & CSVReadFormulaName() & "()"

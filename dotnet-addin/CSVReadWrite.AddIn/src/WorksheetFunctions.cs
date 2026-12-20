@@ -65,7 +65,7 @@ namespace CSVReadWrite.AddIn
             object missingStrings, object showMissingsAs, object encoding, object decimalSeparator)
         {
             // =CSVRead() says which version this is. Only an omitted FileName: a blank cell gives "".
-            if (fileName is ExcelMissing) return AddInInfo.VersionLine;
+            if (fileName is ExcelMissing) return VersionLineAsync();
             // As the VBA, CSVRead checks its arguments before giving up in the Function Wizard.
             Context.InFunctionWizard = ExcelDnaUtil.IsInFunctionWizard();
             try
@@ -105,6 +105,16 @@ namespace CSVReadWrite.AddIn
             }
         }
 
+        // What =CSVRead() and =CSVWrite() return: the version line. Checking for a later version can
+        // take a few seconds, so unless the answer is already known the check runs in the
+        // background (the cell shows #N/A meanwhile), rather than freezing Excel.
+        private static object VersionLineAsync()
+        {
+            string status = UpdateCheck.CachedStatus(AddInInfo.Version);
+            if (status != null) return AddInInfo.VersionLine(status);
+            return ExcelAsyncUtil.Run("CSVReadWrite.VersionLine", new object[0], () => AddInInfo.VersionLine());
+        }
+
         private const string CSVWriteDescription = "Writes Data to a CSV file, overwriting any existing file, and returns FileName; or, if FileName is omitted, returns Data as CSV text. If it fails, returns an error string starting with # and ending with !.";
 
         [ExcelFunction(Name = CsvWriter.FunctionName, Description = CSVWriteDescription, HelpTopic = CSVWriteHelpTopic, IsThreadSafe = false)]
@@ -122,7 +132,7 @@ namespace CSVReadWrite.AddIn
 
         {
             // =CSVWrite() says which version this is. Only an omitted Data: a blank cell is written.
-            if (Data is ExcelMissing) return AddInInfo.VersionLine;
+            if (Data is ExcelMissing) return VersionLineAsync();
             try
             {
                 string fileName = ToStringArg(FileName, "", "FileName");

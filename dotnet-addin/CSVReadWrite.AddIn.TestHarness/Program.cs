@@ -107,6 +107,7 @@ namespace CSVReadWrite.AddIn.TestHarness
             Item18Tests();
             Item20Tests();
             VersionTests();
+            UpdateCheckTests();
             StreamBoundaryTests();
             NumberParserTests.Run(Check);
             DoubleToTextTests.Run(Check, 100000);
@@ -1145,7 +1146,12 @@ namespace CSVReadWrite.AddIn.TestHarness
         {
             string version = ((System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
                 typeof(ComServer).Assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute))).InformationalVersion;
-            string expected = "CSVReadWrite " + version + " (C# add-in). Documentation: https://pgs62.github.io/CSVReadWrite/stable/";
+            // The middle sentence depends on the latest release, and on the connection: see UpdateCheckTests.
+            var expectedPattern = new System.Text.RegularExpressions.Regex("^" + System.Text.RegularExpressions.Regex.Escape(
+                "CSVReadWrite " + version + " (C# add-in). ") + "(This is the latest version\\.|A later version, \\d+\\.\\d+\\.\\d+, is available from " +
+                System.Text.RegularExpressions.Regex.Escape(UpdateCheck.ReleasesUrl) + "\\.|This is later than the latest release, \\d+\\.\\d+\\.\\d+\\.|" +
+                System.Text.RegularExpressions.Regex.Escape(UpdateCheck.CouldNotCheck) + ")" +
+                System.Text.RegularExpressions.Regex.Escape(" Documentation: https://pgs62.github.io/CSVReadWrite/stable/") + "$");
             // A method, not a property: Update-Dist.ps1's type library copies methods only. VBA calls
             // it in the same way, as CSV.Version.
             var method = typeof(ICSVReadWriteComServer).GetMethod("Version", Type.EmptyTypes);
@@ -1156,7 +1162,34 @@ namespace CSVReadWrite.AddIn.TestHarness
             Check("Version: it is the last member of the COM interface, so the interface stays compatible",
                 methods[methods.Length - 1].Name == "Version", methods[methods.Length - 1].Name);
             object observed = method.Invoke(new ComServer(), null);
-            Check("Version: ComServer.Version is '" + expected + "'", expected.Equals(observed), observed);
+            Check("Version: ComServer.Version matches " + expectedPattern, observed is string && expectedPattern.IsMatch((string)observed), observed);
+            Console.WriteLine("     (ComServer.Version: " + observed + ")");
+        }
+
+        // The check for a later version, without the connection: reading versions.js, and the sentence.
+        private static void UpdateCheckTests()
+        {
+            string js = "var DOC_VERSIONS = [\n  \"stable\",\n  \"v1.0\",\n  \"dev\",\n];\nvar DOCUMENTER_NEWEST = \"v1.0.4\";\nvar DOCUMENTER_STABLE = \"stable\";\n";
+            Check("UpdateCheck.ParseNewest reads DOCUMENTER_NEWEST", UpdateCheck.ParseNewest(js) == "1.0.4", UpdateCheck.ParseNewest(js));
+            Check("UpdateCheck.ParseNewest: no DOCUMENTER_NEWEST gives null",
+                UpdateCheck.ParseNewest("var DOC_VERSIONS = [];") == null && UpdateCheck.ParseNewest(null) == null &&
+                UpdateCheck.ParseNewest("<html>Not found</html>") == null, null);
+            Check("UpdateCheck.ParseNewest: v1.10.0 (several digits)", UpdateCheck.ParseNewest("DOCUMENTER_NEWEST = \"v1.10.0\"") == "1.10.0", null);
+
+            var cases = new[]
+            {
+                new[] { "1.0.5", "1.0.5", "This is the latest version." },
+                new[] { "1.0.5", "1.0.6", "A later version, 1.0.6, is available from https://github.com/PGS62/CSVReadWrite/releases/latest." },
+                new[] { "1.0.9", "1.0.10", "A later version, 1.0.10, is available from https://github.com/PGS62/CSVReadWrite/releases/latest." },
+                new[] { "1.0.5", "1.0.4", "This is later than the latest release, 1.0.4." },
+                new[] { "1.1", "1.1.0", "This is the latest version." },
+                new[] { "1.0.5-beta", "1.0.4", UpdateCheck.CouldNotCheck },
+            };
+            foreach (var c in cases)
+            {
+                string observed = UpdateCheck.Status(c[0], c[1]);
+                Check("UpdateCheck.Status(" + c[0] + ", " + c[1] + ") is '" + c[2] + "'", observed == c[2], observed);
+            }
         }
         // Failures say what was observed.
         private static void Check(string name, bool ok, object observed)

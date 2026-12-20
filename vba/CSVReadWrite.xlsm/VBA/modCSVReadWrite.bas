@@ -52,6 +52,14 @@ Private Const m_LBound As Long = 1
 'Update it at each release, with the version in the header above.
 Private Const m_Version As String = "1.0.4"
 Private Const m_DocumentationURL As String = "https://pgs62.github.io/CSVReadWrite/stable/"
+'For VersionLine's check for a later version (see UpdateStatus): a small file on the documentation site that
+'names the latest release, and the page to download it from.
+Private Const m_VersionsURL As String = "https://pgs62.github.io/CSVReadWrite/versions.js"
+Private Const m_ReleasesURL As String = "https://github.com/PGS62/CSVReadWrite/releases/latest"
+Private Const m_CouldNotCheck As String = "Could not check for a later version."
+'The latest released version once found (kept until the VBA project is reset), and when a check last failed.
+Private m_LatestVersion As String
+Private m_CheckFailedAt As Date
 
 'Set to True when debugging for more informative error description (i.e. with call stack).
 Private Const m_ErrorStringsEmbedCallStack As Boolean = False
@@ -765,11 +773,133 @@ End Function
 
 ' -----------------------------------------------------------------------------------------------------------------------
 ' Procedure  : VersionLine
-' Purpose    : What CSVRead() and CSVWrite() return when called with no arguments: which version this is and where
-'              its documentation is. The C# add-in returns the same, with "(C# add-in)".
+' Purpose    : What CSVRead() and CSVWrite() return when called with no arguments: which version this is, whether a
+'              later version has been released, and where the documentation is. The C# add-in returns the same,
+'              with "(C# add-in)".
 ' -----------------------------------------------------------------------------------------------------------------------
 Private Function VersionLine() As String
-1         VersionLine = "CSVReadWrite " & m_Version & " (VBA module). Documentation: " & m_DocumentationURL
+1         VersionLine = "CSVReadWrite " & m_Version & " (VBA module). " & UpdateStatus() & " Documentation: " & _
+              m_DocumentationURL
+End Function
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : UpdateStatus
+' Purpose    : The sentence in VersionLine that says whether a later version than this one has been released.
+'              Apart from downloading a FileName that is a web address, this is the module's only connection to the
+'              internet, and it is made only when CSVRead or CSVWrite is called with no arguments. It reads the small
+'              file m_VersionsURL, which the documentation build writes at each release, and sends nothing else.
+'              A successful check is kept until the VBA project is reset; a failed one is retried after a minute.
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function UpdateStatus() As String
+          Dim Cmp As Long
+
+1         On Error GoTo ErrHandler
+2         If m_LatestVersion = vbNullString Then
+3             If Now - m_CheckFailedAt < 1 / 1440 Then
+4                 UpdateStatus = m_CouldNotCheck
+5                 Exit Function
+6             End If
+7             m_LatestVersion = ParseNewestVersion(FetchVersionsFile())
+8             If m_LatestVersion = vbNullString Then
+9                 m_CheckFailedAt = Now
+10                UpdateStatus = m_CouldNotCheck
+11                Exit Function
+12            End If
+13        End If
+
+14        Cmp = CompareVersions(m_Version, m_LatestVersion)
+15        If Cmp = 0 Then
+16            UpdateStatus = "This is the latest version."
+17        ElseIf Cmp < 0 Then
+18            UpdateStatus = "A later version, " & m_LatestVersion & ", is available from " & m_ReleasesURL & "."
+19        Else
+20            UpdateStatus = "This is later than the latest release, " & m_LatestVersion & "."
+21        End If
+22        Exit Function
+ErrHandler:
+23        m_LatestVersion = vbNullString
+24        m_CheckFailedAt = Now
+25        UpdateStatus = m_CouldNotCheck
+End Function
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : FetchVersionsFile
+' Purpose    : The text of m_VersionsURL, or "" if it can't be read within about three seconds. Uses MSXML2.XMLHTTP,
+'              which follows the Windows proxy settings, asynchronously so that it can give up after the timeout.
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function FetchVersionsFile() As String
+          Dim Deadline As Double
+          Dim Http As Object
+
+1         On Error GoTo ErrHandler
+2         Set Http = CreateObject("MSXML2.XMLHTTP.6.0")
+3         Http.Open "GET", m_VersionsURL, True
+4         Http.setRequestHeader "Cache-Control", "no-cache"
+5         Http.send
+6         Deadline = Timer + 3
+7         Do While Http.readyState <> 4
+8             DoEvents
+9             If Timer > Deadline Or Timer < Deadline - 10 Then 'Timer resets at midnight
+10                Http.abort
+11                Exit Function
+12            End If
+13        Loop
+14        If Http.Status = 200 Then FetchVersionsFile = Http.responseText
+15        Exit Function
+ErrHandler:
+16        FetchVersionsFile = vbNullString
+End Function
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : ParseNewestVersion
+' Purpose    : The newest released version named in the documentation site's versions.js, which has a line such as
+'              var DOCUMENTER_NEWEST = "v1.0.4";  Returns "1.0.4", or "" if there is no such line.
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function ParseNewestVersion(VersionsJs As String) As String
+          Dim i As Long
+          Dim p As Long
+          Dim q As Long
+          Dim Result As String
+
+1         p = InStr(VersionsJs, "DOCUMENTER_NEWEST")
+2         If p = 0 Then Exit Function
+3         p = InStr(p, VersionsJs, DQ)
+4         If p = 0 Then Exit Function
+5         q = InStr(p + 1, VersionsJs, DQ)
+6         If q = 0 Then Exit Function
+7         Result = Mid$(VersionsJs, p + 1, q - p - 1)
+8         If Left$(Result, 1) = "v" Then Result = Mid$(Result, 2)
+9         If Len(Result) = 0 Or Len(Result) > 20 Then Exit Function
+10        For i = 1 To Len(Result)
+11            If InStr("0123456789.", Mid$(Result, i, 1)) = 0 Then Exit Function
+12        Next i
+13        If InStr(Result, "..") > 0 Or Left$(Result, 1) = "." Or Right$(Result, 1) = "." Then Exit Function
+14        ParseNewestVersion = Result
+End Function
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : CompareVersions
+' Purpose    : -1, 0 or 1 as version A is earlier than, the same as or later than version B, comparing the numbers
+'              between the dots in turn (a missing part counts as 0, so 1.1 is the same as 1.1.0).
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function CompareVersions(A As String, B As String) As Long
+          Dim i As Long
+          Dim PartA As Long
+          Dim PartB As Long
+          Dim PartsA() As String
+          Dim PartsB() As String
+
+1         PartsA = VBA.Split(A, ".")
+2         PartsB = VBA.Split(B, ".")
+3         For i = 0 To 3
+4             PartA = 0: PartB = 0
+5             If i <= UBound(PartsA) Then PartA = CLng(PartsA(i))
+6             If i <= UBound(PartsB) Then PartB = CLng(PartsB(i))
+7             If PartA <> PartB Then
+8                 CompareVersions = IIf(PartA < PartB, -1, 1)
+9                 Exit Function
+10            End If
+11        Next i
 End Function
 
 ' -----------------------------------------------------------------------------------------------------------------------
