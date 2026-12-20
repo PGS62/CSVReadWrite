@@ -104,7 +104,7 @@ PowerShell, with `v1.0.4` replaced by the release you want:
 ```powershell
 git config --global core.autocrlf true
 git clone --branch v1.0.4 https://github.com/PGS62/CSVReadWrite.git
-cd VBA-CSV\dotnet-addin\CSVReadWrite.AddIn
+cd CSVReadWrite\dotnet-addin\CSVReadWrite.AddIn
 dotnet build -c Release
 cd ..
 git status --short dist

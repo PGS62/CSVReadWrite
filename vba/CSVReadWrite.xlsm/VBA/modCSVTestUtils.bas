@@ -1,5 +1,5 @@
 Attribute VB_Name = "modCSVTestUtils"
-' VBA-CSV
+' CSVReadWrite
 
 ' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/CSVReadWrite )
 ' License MIT (https://opensource.org/licenses/MIT)

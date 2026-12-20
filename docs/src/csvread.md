@@ -45,4 +45,4 @@ Public Function CSVRead(Optional ByVal FileName As Variant, Optional ByVal Conve
           Optional ByRef HeaderRow As Variant) As Variant
 ```
 
-Source: [VBA](https://github.com/PGS62/CSVReadWrite/blob/main/vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas) · [C#](https://github.com/PGS62/CSVReadWrite/blob/main/dotnet-addin/CSVReadWrite.AddIn/src/Core/CsvRead.cs)
+Source: [VBA](https://github.com/PGS62/CSVReadWrite/blob/main/vba/CSVReadWrite.xlsm/VBA/modCSVReadWrite.bas) · [C#](https://github.com/PGS62/CSVReadWrite/blob/main/dotnet-addin/CSVReadWrite.AddIn/src/Core/CsvRead.cs)

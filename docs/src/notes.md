@@ -23,7 +23,7 @@ The add-in's range is fixed.
 Called from VBA, `CSVRead` returns an array with lower bounds of one, from the add-in and from the VBA module alike. (In a worksheet the question doesn't arise.)
 
 Only the VBA module lets you change this: to have lower bounds of zero, edit the constant `m_LBound` at the top of `modCSVReadWrite` to be 0 rather than 1. The add-in's lower bounds are fixed at one.  
-[source](https://github.com/PGS62/CSVReadWrite/blob/main/vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas)
+[source](https://github.com/PGS62/CSVReadWrite/blob/main/vba/CSVReadWrite.xlsm/VBA/modCSVReadWrite.bas)
 
 ## Excel limits on string length
 There is a [limit](https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3) on the total number of characters that an Excel cell can contain of 32,767. Therefore, when `CSVWrite` is called from a worksheet formula with the `FileName` argument omitted, the function will return an error string if the return would otherwise be longer than 32,767 characters. Similarly `CSVRead`, when called from a worksheet formula, will return an error string if any individual field to be returned is longer than 32,767.

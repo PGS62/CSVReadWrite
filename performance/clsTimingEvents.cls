@@ -7,7 +7,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
-' VBA-CSV
+' CSVReadWrite
 
 ' Copyright (C) 2026 - Philip Swannell
 ' License MIT (https://opensource.org/licenses/MIT)

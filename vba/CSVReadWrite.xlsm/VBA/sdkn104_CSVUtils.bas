@@ -1,6 +1,6 @@
 Attribute VB_Name = "sdkn104_CSVUtils"
 '
-' VBA-CSV
+' CSVReadWrite
 '
 ' Copyright (C) 2017- sdkn104 ( https://github.com/sdkn104/VBA-CSV/ )
 ' License MIT (http://www.opensource.org/licenses/mit-license.php)

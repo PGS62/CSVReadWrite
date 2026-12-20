@@ -18,7 +18,7 @@
 param(
     [string[]]$Sizes = @('1000x10', '10000x10', '100000x10', '1000000x10', '1000x100', '1000x1000', '1000x10000'),
     [int]$Runs = 3,
-    [string]$DataFolder = (Join-Path $env:TEMP 'VBA-CSV\Performance'),
+    [string]$DataFolder = (Join-Path $env:TEMP 'CSVReadWrite\Performance'),
     [string]$ResultsFile = (Join-Path $PSScriptRoot 'results.csv')
 )
 $ErrorActionPreference = 'Stop'
@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $xll = Join-Path $repo 'dotnet-addin\dist\CSVReadWrite.AddIn64-packed.xll'
 $modules = @(
-    (Join-Path $repo 'vba\VBA-CSV.xlsm\VBA\modCSVReadWrite.bas'),
+    (Join-Path $repo 'vba\CSVReadWrite.xlsm\VBA\modCSVReadWrite.bas'),
     (Join-Path $PSScriptRoot 'modTiming.bas'),
     (Join-Path $PSScriptRoot 'clsTimingEvents.cls')
 )
@@ -48,7 +48,7 @@ $specs = foreach ($s in $Sizes) {
 foreach ($s in $specs) { [void][IO.File]::ReadAllBytes($s.Path) }
 
 # VBA's Import needs CRLF line endings; a checkout may have LF.
-$importFolder = Join-Path $env:TEMP 'VBA-CSV\PerformanceImport'
+$importFolder = Join-Path $env:TEMP 'CSVReadWrite\PerformanceImport'
 New-Item -ItemType Directory -Force $importFolder | Out-Null
 $imports = foreach ($m in $modules) {
     $target = Join-Path $importFolder (Split-Path $m -Leaf)

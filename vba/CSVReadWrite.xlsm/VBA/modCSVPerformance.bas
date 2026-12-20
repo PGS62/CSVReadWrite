@@ -1,5 +1,5 @@
 Attribute VB_Name = "modCSVPerformance"
-' VBA-CSV
+' CSVReadWrite
 
 ' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/CSVReadWrite )
 ' License MIT (https://opensource.org/licenses/MIT)
@@ -74,7 +74,7 @@ Private Sub RunSpeedTests()
 
     Dim NumColsInTFPRet As Long
     Const Timeout As Long = 5
-    Const Title As String = "VBA-CSV Speed Tests"
+    Const Title As String = "CSVReadWrite Speed Tests"
     Dim c As Range
     Dim JuliaResultsFile As String
     Dim n As Name
@@ -88,7 +88,7 @@ Private Sub RunSpeedTests()
     
     Prompt = "Run Speed tests?" & vbLf & vbLf & _
         "Note this will generate approx 227MB of files in folder" & vbLf & _
-        Environ$("Temp") & "\VBA-CSV\Performance"
+        Environ$("Temp") & "\CSVReadWrite\Performance"
 
     If MsgBox(Prompt, vbOKCancel + vbQuestion, Title) <> vbOK Then Exit Sub
     
@@ -200,7 +200,7 @@ Public Function TimeParsers(ByVal ParserNames As Variant, EachFieldContains As V
         ExtraInfo = "Unknown"
     End If
 
-    Folder = Environ$("Temp") & "\VBA-CSV\Performance"
+    Folder = Environ$("Temp") & "\CSVReadWrite\Performance"
 
     ThrowIfError CreatePath(Folder)
 

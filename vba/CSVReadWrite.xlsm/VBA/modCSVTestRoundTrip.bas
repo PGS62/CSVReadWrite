@@ -1,6 +1,6 @@
 Attribute VB_Name = "modCSVTestRoundTrip"
 
-' VBA-CSV
+' CSVReadWrite
 
 ' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/CSVReadWrite )
 ' License MIT (https://opensource.org/licenses/MIT)
@@ -50,15 +50,15 @@ Public Function RoundTripTest(Optional SilentMode As Boolean, Optional Implement
     Dim Prompt As String
     Dim WhatDiffers As String
     
-    Const Title As String = "VBA-CSV Round Trip Tests"
+    Const Title As String = "CSVReadWrite Round Trip Tests"
     
     On Error GoTo ErrHandler
     
-    Folder = Environ$("Temp") & "\VBA-CSV\RoundTripTests"
+    Folder = Environ$("Temp") & "\CSVReadWrite\RoundTripTests"
 
     Prompt = "Run Round Trip Tests?" & vbLf & vbLf & _
         "Note this will generate 4,968 files in folder" & vbLf & _
-        Environ$("Temp") & "\VBA-CSV\RoundTripTests"
+        Environ$("Temp") & "\CSVReadWrite\RoundTripTests"
 
     If Not SilentMode Then
         If MsgBox(Prompt, vbOKCancel + vbQuestion, Title) <> vbOK Then Exit Function

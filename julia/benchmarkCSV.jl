@@ -7,9 +7,9 @@ using DataFrames
 
 function benchmark()
     #= folder points to where the VBA method RunSpeedTests writes performance test files.
-    See workbooks/VBA-CSV.xlsm, module modCSVPerformance =# 
+    See workbooks/CSVReadWrite.xlsm, module modCSVPerformance =# 
 
-    folder = joinpath(ENV["TEMP"],"VBA-CSV/Performance")
+    folder = joinpath(ENV["TEMP"],"CSVReadWrite/Performance")
     outputfile = normpath(joinpath(@__DIR__,"..","julia/juliaparsetimes.csv"))
  outputfile = outputfile * "2"
     benchmark_csvs_in_folder(folder,outputfile)
@@ -62,7 +62,7 @@ function benchmarkonefile(filename::String, timeout::Int)
 end
 
 function shownotcompliantfile(filenum::String)
-filename = "C:/Projects/VBA-CSV/testfiles/Not_RFC_4180_Compliant_" * filenum * ".csv"
+filename = "C:/Projects/CSVReadWrite/testfiles/Not_RFC_4180_Compliant_" * filenum * ".csv"
 res = CSV.File(filename, header=false, delim = ",",type=String) |>DataFrame
 Matrix(res)
 end

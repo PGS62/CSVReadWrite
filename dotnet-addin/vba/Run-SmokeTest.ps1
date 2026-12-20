@@ -2,7 +2,7 @@
 # Checks the installed add-in end to end in a fresh, invisible Excel: the worksheet functions
 # CSVRead and CSVWrite (and their hidden aliases CSVRead_DNA and CSVWrite_DNA), and the COM methods CSVRead and CSVWrite called from VBA both
 # late-bound (CreateObject) and early-bound (Tools > References). A check of the install and of
-# the marshalling on each path; the tests of CSVRead and CSVWrite themselves are in VBA-CSV.xlsm.
+# the marshalling on each path; the tests of CSVRead and CSVWrite themselves are in CSVReadWrite.xlsm.
 #
 # Nothing is saved: the VBA is put into a new, unsaved workbook in this script's own Excel.
 #

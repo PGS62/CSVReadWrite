@@ -3,7 +3,7 @@ Option Explicit
 
 Sub CreateIntellisenseWorkbook()
 
-          Const TargetBookName = "VBA-CSV-Intellisense.xlsx"
+          Const TargetBookName = "CSVReadWrite-Intellisense.xlsx"
           Dim FnName As String
           Dim i As Long
           Dim j As Long

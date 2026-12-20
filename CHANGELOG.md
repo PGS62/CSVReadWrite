@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **The workbooks in the repository have new names:** `VBA-CSV.xlsm` (the tests) is now `CSVReadWrite.xlsm`, and `VBA-CSV-HelpGenerator.xlsm`, `VBA-CSV-GIFMaker.xlsm` and `VBA-CSV-Intellisense.xlsx` are now `CSVReadWrite-HelpGenerator.xlsm`, `CSVReadWrite-GIFMaker.xlsm` and `CSVReadWrite-Intellisense.xlsx`. The VBA module is now in `vba/CSVReadWrite.xlsm/VBA/modCSVReadWrite.bas`. From this release, the Intellisense workbook is attached to the release as `CSVReadWrite-Intellisense.xlsx`.
+
 ## [v1.0.4] - 2026-12-20
 
 ### Changed

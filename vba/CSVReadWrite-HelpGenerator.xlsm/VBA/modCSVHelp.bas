@@ -308,7 +308,7 @@ Function MarkdownHelp(SourceFile As String, FunctionName As String, ByVal Functi
               "```vba" & vbLf & _
               Declaration & vbLf & _
               "```" & vbLf & vbLf & _
-              "Source: [VBA](" & RepoUrl & "vba/VBA-CSV.xlsm/VBA/modCSVReadWrite.bas) " & ChrW(183) & _
+              "Source: [VBA](" & RepoUrl & "vba/CSVReadWrite.xlsm/VBA/modCSVReadWrite.bas) " & ChrW(183) & _
               " [C#](" & RepoUrl & "dotnet-addin/CSVReadWrite.AddIn/src/Core/Csv" & Mid$(FunctionName, 4) & ".cs)"
 
 37        If Not IsMissing(Replacements) Then

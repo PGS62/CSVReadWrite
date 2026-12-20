@@ -1,6 +1,6 @@
 # Compare-CSVRead.ps1
 # Compares the C# CSVRead (the installed add-in, through COM) with the VBA original
-# (vba\VBA-CSV.xlsm\VBA\modCSVReadWrite.bas, unmodified) and, with -Benchmark, times them.
+# (vba\CSVReadWrite.xlsm\VBA\modCSVReadWrite.bas, unmodified) and, with -Benchmark, times them.
 #
 # Runs in its own invisible Excel, in a new workbook that is never saved: it imports
 # modCSVReadWrite.bas and modCompare.bas there and calls modCompare's functions.
@@ -46,7 +46,7 @@ if (-not (Test-Path $installedDll) -or
 $work = Join-Path $env:TEMP "CSVReadWrite-compare"
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $latin1 = [Text.Encoding]::GetEncoding(1252)
-foreach ($src in @((Join-Path $repo "vba\VBA-CSV.xlsm\VBA\modCSVReadWrite.bas"), (Join-Path $PSScriptRoot "modCompare.bas"))) {
+foreach ($src in @((Join-Path $repo "vba\CSVReadWrite.xlsm\VBA\modCSVReadWrite.bas"), (Join-Path $PSScriptRoot "modCompare.bas"))) {
     $text = [IO.File]::ReadAllText($src, $latin1) -replace "`r?`n", "`r`n"
     [IO.File]::WriteAllText((Join-Path $work (Split-Path $src -Leaf)), $text, $latin1)
 }

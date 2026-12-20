@@ -1,5 +1,5 @@
 Attribute VB_Name = "modCSVTest"
-' VBA-CSV
+' CSVReadWrite
 
 ' Copyright (C) 2021 - Philip Swannell (https://github.com/PGS62/CSVReadWrite )
 ' License MIT (https://opensource.org/licenses/MIT)
@@ -138,7 +138,7 @@ Sub RunTests()
         Dim Folder As String
         Dim i As Long
 1         On Error GoTo ErrHandler
-2         Folder = "C:\Projects\VBA-CSV\testfiles\"
+2         Folder = "C:\Projects\CSVReadWrite\testfiles\"
 3         If Not FolderExists(Folder) Then Throw "Cannot find folder: '" & Folder & "'"
           
 4         m_Failures = VBA.Split(vbNullString) 'Creates array of length zero!

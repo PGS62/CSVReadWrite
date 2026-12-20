@@ -69,7 +69,7 @@ Sub TestImpactOfTypeConversion()
     Debug.Print "'NumTrials = " & CStr(NumTrials)
     Debug.Print "'FileName = " & FileName
     Debug.Print "'ComputerName = " & Environ("ComputerName")
-    Debug.Print "'VBA-CSV Audit Sheet Version = " & shAudit.Range("Headers").Cells(2, 1).value
+    Debug.Print "'CSVReadWrite Audit Sheet Version = " & shAudit.Range("Headers").Cells(2, 1).value
     
     t1 = ElapsedTime()
     For i = 1 To NumTrials

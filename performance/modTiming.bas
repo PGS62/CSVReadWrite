@@ -1,5 +1,5 @@
 Attribute VB_Name = "modTiming"
-' VBA-CSV
+' CSVReadWrite
 
 ' Copyright (C) 2026 - Philip Swannell
 ' License MIT (https://opensource.org/licenses/MIT)
