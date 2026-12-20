@@ -95,7 +95,7 @@ namespace CSVReadWrite.AddIn.Core
             if (sourceType == SourceType.URL)
             {
                 string tempFile = Path.Combine(Environment.GetEnvironmentVariable("Temp") ?? Path.GetTempPath(),
-                    @"VBA-CSV\Downloads\DownloadedFile.csv");
+                    @"CSVReadWrite\Downloads\DownloadedFile.csv");
                 fileName = Files.Download(fileName, tempFile);
                 sourceType = SourceType.File;
             }

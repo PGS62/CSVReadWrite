@@ -1,7 +1,7 @@
 ﻿,"Help for CSVRead and CSVWrite",,,,,,,,
 ,"Workbook to keep three sources of help in sync: 1) Help available via Excel Function Wizard; 2) Help in headers of the VBA code; and 3) Help on GitHub.",,,,,,,,
 ,,,,,,,,,
-,"SourceFile","C:\Projects\VBA-CSV\vba\VBA-CSV.xlsm\VBA\modCSVReadWrite.bas",,,,,,,
+,"SourceFile","C:\Projects\CSVReadWrite\vba\CSVReadWrite.xlsm\VBA\modCSVReadWrite.bas",,,,,,,
 ,,,,,,,,"Replace this","With this"
 ,"FunctionName","FunctionDescription","Length (max 255)",,,,,"VBA's method OpenAsTextStream","VBA's method [OpenAsTextStream](https://docs.microsoft.com/en-us/office/vba/language/reference/user-interface-help/openastextstream-method)"
 ,"CSVRead","Returns the contents of a CSV file, a file at a URL, or a string of CSV text, as an array.",67,,,,,"`Windows-1252`","[`Windows-1252`](https://en.wikipedia.org/wiki/Windows-1252)"

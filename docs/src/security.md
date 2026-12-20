@@ -52,7 +52,7 @@ When it runs, it:
 
 * reads the files you pass to `CSVRead`, and writes the files you pass to `CSVWrite`;
 * connects to the internet only when the `FileName` you give `CSVRead` is a web address, to
-  download that file to `%TEMP%\VBA-CSV\Downloads`;
+  download that file to `%TEMP%\CSVReadWrite\Downloads`;
 * reads your Windows date settings (`HKEY_CURRENT_USER\Control Panel\International`), to
   interpret dates in the way Excel does;
 * writes one file, `CSVReadWrite.AddIn64-packed.intellisense.xml`, next to itself, holding the

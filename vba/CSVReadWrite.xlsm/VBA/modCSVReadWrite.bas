@@ -30,7 +30,7 @@ Attribute VB_Name = "modCSVReadWrite"
 '5) An alternative (or additional) approach to providing help on CSVRead and CSVWrite is:
 '   a) Install Excel-DNA Intellisense. See https://github.com/Excel-DNA/IntelliSense#getting-started
 '   b) Copy the worksheet _Intellisense_ from
-'      https://github.com/PGS62/CSVReadWrite/releases/download/v1.0.4/VBA-CSV-Intellisense.xlsx
+'      https://github.com/PGS62/CSVReadWrite/releases/download/v1.0.4/CSVReadWrite-Intellisense.xlsx
 '      into the workbook that contains this VBA code.
 
 '6) If you envisage calling CSVRead and CSVWrite only from VBA code and not from worksheet formulas
@@ -364,7 +364,7 @@ Private Function CSVReadCore(ByVal FileName As String, ByVal ConvertTypes As Var
 
           'Download file from internet to local temp folder
 3         If SourceType = st_URL Then
-4             TempFile = Environ$("Temp") & "\VBA-CSV\Downloads\DownloadedFile.csv"
+4             TempFile = Environ$("Temp") & "\CSVReadWrite\Downloads\DownloadedFile.csv"
 5             FileName = Download(FileName, TempFile)
 6             SourceType = st_File
 7         End If

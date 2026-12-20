@@ -158,7 +158,7 @@ namespace CSVReadWrite.AddIn
             }
         }
 
-        // CSVRead_DNA and CSVWrite_DNA: the same functions under names for VBA-CSV's own tests,
+        // CSVRead_DNA and CSVWrite_DNA: the same functions under names for the tests in CSVReadWrite.xlsm,
         // hidden from the Function Wizard and from the list as you type. A workbook holding the
         // VBA module (as the test workbook does) can't be sure which CSVRead a formula calls:
         // one entered there calls the VBA's until the workbook is reopened, then the add-in's.

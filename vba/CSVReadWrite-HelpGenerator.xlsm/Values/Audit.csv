@@ -1,8 +1,9 @@
 ﻿,"Audit",,,,
 ,,,,,
-,"All 39 rows shown.",,,,
+,"All 40 rows shown.",,,,
 ,"Dbl-click","Double-click","Dbl-click","Double-click","Double-click to filter"
 ,"Version","Date","Time","Author","Comment"
+,40,2026-12-20,0.5837152777748997,"Philip Swannell","Changes for VBA-CSV -> CSVReadWrite rename."
 ,39,2026-12-20,0.5630671296312357,"Philip Swannell","Changes for VBA-CSV -> CSVReadWrite rename."
 ,38,2026-12-20,0.48326388889108784,"Philip Swannell","Abbreviated the argument help for FileName argument to CSVRead."
 ,37,2026-12-17,0.47883101851766696,"Philip Swannell","When the first argument is omitted, both CSVRead and CSVWrite return the version info and help URL."

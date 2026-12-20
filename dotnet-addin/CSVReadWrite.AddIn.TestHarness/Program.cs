@@ -1044,7 +1044,7 @@ namespace CSVReadWrite.AddIn.TestHarness
             Check("IntelliSense: functions listed under their registered names",
                 functions.Count == 2 && functions[0].Name == "CSVRead" && functions[1].Name == "CSVWrite",
                 string.Join(", ", functions.ConvertAll(f => f.Name)));
-            // The hidden aliases for VBA-CSV's tests: registered, hidden, and taking the same arguments.
+            // The hidden aliases for the tests in CSVReadWrite.xlsm: registered, hidden, and taking the same arguments.
             foreach (string name in new[] { "CSVRead", "CSVWrite" })
             {
                 var main = typeof(WorksheetFunctions).GetMethod(name);
