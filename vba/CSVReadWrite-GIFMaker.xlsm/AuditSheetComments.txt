@@ -1,4 +1,5 @@
 ﻿Version	Date	Time	Author	Comment
+15	15-Dec-2026	14:59	Philip Swannell	Tweak to Titanic gif.
 14	15-Dec-2026	15:11	Philip Swannell	Saved GIFMaker from CallFromExcel project to VBA-CSV project.
 13	08-Dec-2026	15:49	Philip Swannell	Started work on GIF10, planned as a replacement for GIF4 aka demo.gif.
 12	08-Dec-2026	15:27	Philip Swannell	Moved notes from being duplicated on each GIF… worksheet to the Notes worksheet. Plus other tidyups.
