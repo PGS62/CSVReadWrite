@@ -1,4 +1,6 @@
 ﻿Version	Date	Time	Author	Comment
+314	29-Dec-2026	14:41	Philip Swannell	Tests for negative SkipToRow now pass.
+313	29-Dec-2026	14:18	Philip Swannell	Added tests for negative SkipToRow.
 312	20-Dec-2026	13:29	Philip Swannell	Changes for VBA-CSV -> CSVReadWrite rename.
 311	17-Dec-2026	09:40	Philip Swannell	More ShowMissingsAs changes.
 310	17-Dec-2026	09:19	Philip Swannell	Default value for ShowMissingsAs is now zero length string when called from a worksheet, Empty when called from VBA.

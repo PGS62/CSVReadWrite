@@ -56,6 +56,13 @@ namespace CSVReadWrite.AddIn.TestHarness
                 Console.WriteLine("Passed " + _pass + ", failed " + _fail);
                 return _fail == 0 ? 0 : 1;
             }
+            // "bigfile <folder>": reads from both ends of a file of over 2 GB (made there, then deleted).
+            if (args.Length > 1 && args[0] == "bigfile")
+            {
+                NegativeSkipToRowTests.BigFile(Check, args[1]);
+                Console.WriteLine("Passed " + _pass + ", failed " + _fail);
+                return _fail == 0 ? 0 : 1;
+            }
             // "phases <file>": times reading the file alone, and reading plus parsing (ANSI file).
             if (args.Length > 1 && args[0] == "phases")
             {
@@ -109,6 +116,7 @@ namespace CSVReadWrite.AddIn.TestHarness
             VersionTests();
             UpdateCheckTests();
             StreamBoundaryTests();
+            NegativeSkipToRowTests.Run(Check);
             NumberParserTests.Run(Check);
             DoubleToTextTests.Run(Check, 100000);
             Console.WriteLine();
@@ -239,51 +247,59 @@ namespace CSVReadWrite.AddIn.TestHarness
         }
 
         // Same type and value; doubles bit for bit; arrays element by element with the same bounds.
+        // Well-formed CSV text of minLength to maxLength characters or so: mixed line endings, quoted fields,
+        // comments, empty lines and, sometimes, no line ending at the end.
+        internal static string GenerateCsv(Random rnd, string delimiter, int minLength = 2000, int maxLength = 60000)
+        {
+            string[] lineEndings = { "\r\n", "\n", "\r" };
+            const string plain = "abcxyz 0123456789.-é✓";
+            bool mixedEndings = rnd.Next(3) == 0;
+            string fixedEnding = lineEndings[rnd.Next(lineEndings.Length)];
+            var sb = new System.Text.StringBuilder();
+            int targetLength = rnd.Next(minLength, maxLength);
+            int numCols = rnd.Next(1, 12);
+            while (sb.Length < targetLength)
+            {
+                int r = rnd.Next(40);
+                if (r == 0) sb.Append("#comment" + delimiter + "x");
+                else if (r == 1) { /* empty line */ }
+                else
+                {
+                    for (int c = 0; c < numCols; c++)
+                    {
+                        if (c > 0) sb.Append(delimiter);
+                        int kind = rnd.Next(10);
+                        if (kind == 0) continue; // empty field
+                        if (kind == 1)
+                        {
+                            // Quoted, holding a delimiter, a line ending or a doubled quote
+                            string[] inner = { delimiter, "\r\n", "\n", "\r", "\"\"", "x" };
+                            sb.Append('"').Append("q").Append(inner[rnd.Next(inner.Length)]).Append("q").Append('"');
+                            continue;
+                        }
+                        int len = rnd.Next(0, kind == 2 ? 300 : 12);
+                        for (int k = 0; k < len; k++) sb.Append(plain[rnd.Next(plain.Length)]);
+                    }
+                }
+                sb.Append(mixedEndings ? lineEndings[rnd.Next(lineEndings.Length)] : fixedEnding);
+            }
+            // Sometimes no line ending at the end of the file
+            if (rnd.Next(2) == 0) sb.Length -= sb[sb.Length - 1] == '\n' && sb.Length > 1 && sb[sb.Length - 2] == '\r' ? 2 : 1;
+            return sb.ToString();
+        }
+
         private static void StreamGen(int numFiles, string folder)
         {
             var rnd = new Random(12345);
             string[] delimiters = { ",", "\t", "::", ":-:" };
-            string[] lineEndings = { "\r\n", "\n", "\r" };
-            const string plain = "abcxyz 0123456789.-é✓";
             System.IO.Directory.CreateDirectory(folder);
             int compared = 0, skipped = 0;
             for (int f = 0; f < numFiles; f++)
             {
                 string delimiter = delimiters[f % delimiters.Length];
-                bool mixedEndings = rnd.Next(3) == 0;
-                string fixedEnding = lineEndings[rnd.Next(lineEndings.Length)];
-                var sb = new System.Text.StringBuilder();
-                int targetLength = rnd.Next(2000, 60000);
-                int numCols = rnd.Next(1, 12);
-                while (sb.Length < targetLength)
-                {
-                    int r = rnd.Next(40);
-                    if (r == 0) sb.Append("#comment" + delimiter + "x");
-                    else if (r == 1) { /* empty line */ }
-                    else
-                    {
-                        for (int c = 0; c < numCols; c++)
-                        {
-                            if (c > 0) sb.Append(delimiter);
-                            int kind = rnd.Next(10);
-                            if (kind == 0) continue; // empty field
-                            if (kind == 1)
-                            {
-                                // Quoted, holding a delimiter, a line ending or a doubled quote
-                                string[] inner = { delimiter, "\r\n", "\n", "\r", "\"\"", "x" };
-                                sb.Append('"').Append("q").Append(inner[rnd.Next(inner.Length)]).Append("q").Append('"');
-                                continue;
-                            }
-                            int len = rnd.Next(0, kind == 2 ? 300 : 12);
-                            for (int k = 0; k < len; k++) sb.Append(plain[rnd.Next(plain.Length)]);
-                        }
-                    }
-                    sb.Append(mixedEndings ? lineEndings[rnd.Next(lineEndings.Length)] : fixedEnding);
-                }
-                // Sometimes no line ending at the end of the file
-                if (rnd.Next(2) == 0) sb.Length -= sb[sb.Length - 1] == '\n' && sb.Length > 1 && sb[sb.Length - 2] == '\r' ? 2 : 1;
+                string csv = GenerateCsv(rnd, delimiter);
                 string file = System.IO.Path.Combine(folder, "gen" + f + ".csv");
-                System.IO.File.WriteAllText(file, sb.ToString(), new System.Text.UTF8Encoding(rnd.Next(2) == 0));
+                System.IO.File.WriteAllText(file, csv, new System.Text.UTF8Encoding(rnd.Next(2) == 0));
 
                 foreach (bool commentsAndEmpty in new[] { false, true })
                     foreach (bool ignoreRepeated in new[] { false, true })
@@ -323,12 +339,12 @@ namespace CSVReadWrite.AddIn.TestHarness
             Check("streamgen compared " + (compared - skipped) + " whole reads with streamed ones (" + skipped + " whole reads were errors, as SkipToRow was beyond the end)", compared > skipped, compared);
         }
 
-        private static string Escape(string s)
+        internal static string Escape(string s)
         {
             return s.Replace("\t", "\\t").Replace("\r", "\\r").Replace("\n", "\\n");
         }
 
-        private static bool SameValue(object a, object b)
+        internal static bool SameValue(object a, object b)
         {
             if (a == null || b == null) return a == null && b == null;
             if (a.GetType() != b.GetType()) return false;

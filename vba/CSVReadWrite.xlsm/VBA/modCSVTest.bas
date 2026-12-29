@@ -4005,7 +4005,7 @@ ErrHandler:
     ReThrow "Test141", Err
 End Sub
 
-'Bad input: negative SkipToRow.
+'Bad input: negative SkipToRow that counts back beyond the start of the file.
 Public Sub Test142(Folder As String)
     Dim Expected As Variant
     Dim FileName As String
@@ -4017,10 +4017,10 @@ Public Sub Test142(Folder As String)
     On Error GoTo ErrHandler
     TestDescription = "test bad inputs"
     FileName = "test_bad_inputs.csv"
-    Expected = "#CSVRead: HeaderRowNum must be greater than or equal to zero and less than or equal to SkipToRow!"
+    Expected = "#CSVRead: SkipToRow (-100) counts back further than the number of rows in the file (4)!"
     TestRes = TestCSVRead(142, TestDescription, Expected, Folder & FileName, Observed, WhatDiffers, _
         IgnoreEmptyLines:=False, _
-        SkipToRow:=-1, _
+        SkipToRow:=-100, _
         ShowMissingsAs:=Empty)
     AccumulateResults TestRes, WhatDiffers
 
@@ -9363,6 +9363,279 @@ Public Sub Test336(Folder As String)
     Exit Sub
 ErrHandler:
     AccumulateResults False, "Test 336 version from VBA FAILED with error " & Err.Number & ": " & Err.Description
+End Sub
+
+'Negative SkipToRow counts from the end of the file: -1 is the last row (also Tests 338 to 348).
+Public Sub Test337(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -1 is the last row"
+    FileName = "h,i" & vbLf & "1,2" & vbLf & "3,4" & vbLf & "5,6" & vbLf
+    Expected = HStack(Array("5"), Array("6"))
+    TestRes = TestCSVRead(337, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, SkipToRow:=-1)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test337", Err
+End Sub
+
+'Negative SkipToRow with NumRows: the last row but one, and no more.
+Public Sub Test338(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -2 with NumRows 1"
+    FileName = "h,i" & vbLf & "1,2" & vbLf & "3,4" & vbLf & "5,6" & vbLf
+    Expected = HStack(Array("3"), Array("4"))
+    TestRes = TestCSVRead(338, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, SkipToRow:=-2, NumRows:=1)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test338", Err
+End Sub
+
+'Negative SkipToRow with NumRows beyond the end of the file: padded with ShowMissingsAs, as for a positive SkipToRow.
+Public Sub Test339(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -1 with NumRows 2 is padded"
+    FileName = "h,i" & vbLf & "1,2" & vbLf & "3,4" & vbLf & "5,6" & vbLf
+    Expected = HStack(Array("5", Empty), Array("6", Empty))
+    TestRes = TestCSVRead(339, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, SkipToRow:=-1, NumRows:=2)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test339", Err
+End Sub
+
+'Negative SkipToRow, from a file with a comment line that crosses the first 5,000-character chunk: lines skipped by
+'Comment are not counted.
+Public Sub Test340(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -2, comment line across the first chunk"
+    FileName = "test_stream_comment_across_chunks.csv"
+    Expected = HStack(Array(String(4986, "a"), "c"), Array("b", "d"))
+    TestRes = TestCSVRead(340, TestDescription, Expected, Folder & FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, Comment:="#", SkipToRow:=-2)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test340", Err
+End Sub
+
+'Negative SkipToRow, comments and empty lines after the last row, a quote in a comment, and a line feed and a # inside a
+'quoted field.
+Public Sub Test341(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -1 with Comment and IgnoreEmptyLines"
+    FileName = "#c" & vbLf & "1,2" & vbLf & vbLf & "#don""t" & vbLf & "3,""4" & vbLf & "#x""" & vbLf & vbLf & "#last" & vbLf & vbLf
+    Expected = HStack(Array("3"), Array("4" & vbLf & "#x"))
+    TestRes = TestCSVRead(341, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, Comment:="#", IgnoreEmptyLines:=True, SkipToRow:=-1)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test341", Err
+End Sub
+
+'Negative SkipToRow with a header row: HeaderRow is still returned.
+Public Sub Test342(Folder As String)
+    Dim Expected As Variant
+    Dim ExpectedHeaderRow As Variant
+    Dim FileName As String
+    Dim HeaderRow As Variant
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -1 with HeaderRowNum 1"
+    FileName = "h,i" & vbLf & "1,2" & vbLf & "3,4" & vbLf & "5,6" & vbLf
+    Expected = HStack(Array(5#), Array(6#))
+    ExpectedHeaderRow = HStack(Array("h"), Array("i"))
+    TestRes = TestCSVRead(342, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        ConvertTypes:="N", Delimiter:=",", ShowMissingsAs:=Empty, HeaderRowNum:=1, _
+        SkipToRow:=-1, HeaderRow:=HeaderRow, ExpectedHeaderRow:=ExpectedHeaderRow)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test342", Err
+End Sub
+
+'Negative SkipToRow that lands on the header row: the header is returned, not type-converted, as when a positive
+'SkipToRow equals HeaderRowNum.
+Public Sub Test343(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -2 lands on the header row"
+    FileName = "1,i" & vbLf & "1,2" & vbLf
+    Expected = HStack(Array("1", 1#), Array("i", 2#))
+    TestRes = TestCSVRead(343, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        ConvertTypes:="N", Delimiter:=",", ShowMissingsAs:=Empty, HeaderRowNum:=1, _
+        SkipToRow:=-2)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test343", Err
+End Sub
+
+'Negative SkipToRow that lands above the header row: an error.
+Public Sub Test344(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -3 lands above the header row"
+    FileName = "h,i" & vbLf & "1,2" & vbLf & "3,4" & vbLf & "5,6" & vbLf
+    Expected = "#CSVRead: SkipToRow (-3) is row 2 of the file, which is above HeaderRowNum (3)!"
+    TestRes = TestCSVRead(344, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, HeaderRowNum:=3, SkipToRow:=-3)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test344", Err
+End Sub
+
+'Negative SkipToRow before the first row of the file: an error, even with NumRows given.
+Public Sub Test345(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -5 in a file of 4 rows"
+    FileName = "h,i" & vbLf & "1,2" & vbLf & "3,4" & vbLf & "5,6" & vbLf
+    Expected = "#CSVRead: SkipToRow (-5) counts back further than the number of not empty rows in the file (4)!"
+    TestRes = TestCSVRead(345, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, SkipToRow:=-5, NumRows:=2)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test345", Err
+End Sub
+
+'Negative SkipToRow with Delimiter FALSE: lines are counted whatever quotes they hold.
+Public Sub Test346(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -2 with Delimiter FALSE"
+    FileName = "a,""b" & vbLf & "#c" & vbLf & "d,e""" & vbLf
+    Expected = HStack(Array("#c", "d,e"""))
+    TestRes = TestCSVRead(346, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=False, SkipToRow:=-2)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test346", Err
+End Sub
+
+'Negative SkipToRow, from a file whose last row has an unmatched quote: the field runs to the end of the file.
+Public Sub Test347(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -1, unmatched quote"
+    FileName = "test_stream_unbalanced_quote_across_chunks.csv"
+    Expected = HStack(Array("z"), Array("""" & String(6000, "q") & "last"))
+    TestRes = TestCSVRead(347, TestDescription, Expected, Folder & FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, SkipToRow:=-1)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test347", Err
+End Sub
+
+'Negative SkipToRow: the result is as wide as the widest row of the file, skipped rows included, as for a positive
+'SkipToRow. The last line has no line ending.
+Public Sub Test348(Folder As String)
+    Dim Expected As Variant
+    Dim FileName As String
+    Dim Observed As Variant
+    Dim TestDescription As String
+    Dim TestRes As Boolean
+    Dim WhatDiffers As String
+
+    On Error GoTo ErrHandler
+    TestDescription = "SkipToRow -1, wider rows skipped"
+    FileName = "a,b,c" & vbCrLf & "1,2"
+    Expected = HStack(Array("1"), Array("2"), Array(Empty))
+    TestRes = TestCSVRead(348, TestDescription, Expected, FileName, Observed, WhatDiffers, _
+        Delimiter:=",", ShowMissingsAs:=Empty, SkipToRow:=-1)
+    AccumulateResults TestRes, WhatDiffers
+
+    Exit Sub
+ErrHandler:
+    ReThrow "Test348", Err
 End Sub
 
 'For Test332 and Test333: the spilled result of the formula in Anchor, as "(rows x cols)" and then each cell's

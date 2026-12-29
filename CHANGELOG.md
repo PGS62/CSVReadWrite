@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`CSVRead`'s `SkipToRow` can be negative, to count from the end of the file:** -1 is the last row, so `=CSVRead(FileName,,,,,,,,-10)` returns the last ten. The result is the same as with the equivalent positive `SkipToRow`, including for `Comment`, `IgnoreEmptyLines` and line endings inside quoted fields. It is an error if the row would be before the start of the file, or above `HeaderRowNum`. This applies to both the add-in and the VBA module.
+
+### Changed
+
+- The add-in can read part of a file larger than 2 GB, with `NumRows` or a negative `SkipToRow`. The VBA module's limit is still 2 GB.
+
+### Fixed
+
+- In the add-in, reading with `NumRows` could stop early if the file was on a network share that returned less data than asked for part-way through.
+- In the add-in, `Delimiter` `FALSE` with a large `SkipToRow` and `NumRows` held the whole skipped part of the file in memory.
+
 ## [v1.0.5] - 2026-12-20
 
 ### Changed

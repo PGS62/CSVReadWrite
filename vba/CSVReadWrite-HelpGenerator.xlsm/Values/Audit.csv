@@ -1,8 +1,9 @@
 ﻿,"Audit",,,,
 ,,,,,
-,"All 41 rows shown.",,,,
+,"All 42 rows shown.",,,,
 ,"Dbl-click","Double-click","Dbl-click","Double-click","Double-click to filter"
 ,"Version","Date","Time","Author","Comment"
+,42,2026-12-29,0.6191319444478722,"Philip Swannell","Changes for allowing SkipToRow to be negative."
 ,41,2026-12-20,0.5995833333363407,"Philip Swannell","Changes for VBA-CSV -> CSVReadWrite rename."
 ,40,2026-12-20,0.5837152777748997,"Philip Swannell","Changes for VBA-CSV -> CSVReadWrite rename."
 ,39,2026-12-20,0.5630671296312357,"Philip Swannell","Changes for VBA-CSV -> CSVReadWrite rename."

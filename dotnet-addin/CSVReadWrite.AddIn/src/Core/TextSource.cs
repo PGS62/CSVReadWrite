@@ -10,7 +10,7 @@ namespace CSVReadWrite.AddIn.Core
     // the utf-8 and utf-16 character sets skip a byte order mark; the others decode every byte.
     internal sealed class TextSource : IDisposable
     {
-        private readonly FileStream _file;
+        private readonly Stream _file;
         private readonly StreamReader _reader;
         private readonly int _bomLength;
         private readonly string _charSet;
@@ -20,13 +20,20 @@ namespace CSVReadWrite.AddIn.Core
         internal readonly bool EmptyFile;
 
         internal TextSource(string fileName, string charSet)
+            : this(new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 65536), charSet)
         {
-            _file = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 65536);
+        }
+
+        // file must be seekable. (Directly only from the test harness.)
+        internal TextSource(Stream file, string charSet)
+        {
+            _file = file;
             EmptyFile = _file.Length == 0;
             Encoding encoding;
             int bomLength = 0;
             byte[] head = new byte[3];
-            int n = _file.Read(head, 0, 3);
+            int n = 0, gotBytes;
+            while (n < 3 && (gotBytes = _file.Read(head, n, 3 - n)) > 0) n += gotBytes;
             switch (charSet)
             {
                 case "us-ascii":
@@ -61,13 +68,27 @@ namespace CSVReadWrite.AddIn.Core
         }
 
         // ADODB.Stream.EOS: no more characters to read.
-        // Known, accepted (2026-12-14): .NET Framework's Peek also returns -1 when its buffer is
-        // empty and its last read from the file was short, so a streamed read (NumRows given) could
-        // stop early if a read mid-file were short (possible on a network share, never seen). Judged
-        // not worth the fix (EOS when a read returns fewer characters than asked) and its test.
+        // Reads a character ahead rather than using Peek, which on .NET Framework also returns -1
+        // part-way through a file, after a read from it that was short (as on a network share).
         internal bool EOS
         {
-            get { return _reader.Peek() < 0; }
+            get
+            {
+                if (_ahead < 0) _ahead = _reader.Read();
+                return _ahead < 0;
+            }
+        }
+
+        // The character read by EOS but not yet returned, or -1 for none.
+        private int _ahead = -1;
+
+        // As StreamReader.Read, starting with the character that EOS read: 0 only at the end.
+        private int Read(char[] a, int offset, int n)
+        {
+            if (_ahead < 0 || n <= 0) return _reader.Read(a, offset, n);
+            a[offset] = (char)_ahead;
+            _ahead = -1;
+            return 1;
         }
 
         // ADODB.Stream.ReadText(n): up to n characters.
@@ -77,7 +98,7 @@ namespace CSVReadWrite.AddIn.Core
             int total = 0;
             while (total < n)
             {
-                int got = _reader.Read(chars, total, n - total);
+                int got = Read(chars, total, n - total);
                 if (got == 0) break;
                 total += got;
             }
@@ -90,7 +111,7 @@ namespace CSVReadWrite.AddIn.Core
             int total = 0;
             while (total < n)
             {
-                int got = _reader.Read(a, offset + total, n - total);
+                int got = Read(a, offset + total, n - total);
                 if (got == 0) break;
                 total += got;
             }
@@ -105,6 +126,7 @@ namespace CSVReadWrite.AddIn.Core
             // The number of characters, or (for UTF-8) an upper bound
             long remaining = _file.Length - _bomLength;
             long estimate = _charSet == "utf-16" ? remaining / 2 : remaining;
+            if (estimate > int.MaxValue - 2) throw FileTooLarge(estimate);
             char[] a;
             try
             {
@@ -122,7 +144,7 @@ namespace CSVReadWrite.AddIn.Core
                 // and failed for files over half the largest possible array.)
                 if (a.Length - 2 - n <= 0)
                 {
-                    if (_reader.Peek() < 0) break;
+                    if (EOS) break;
                     try
                     {
                         Array.Resize(ref a, a.Length * 2);
@@ -132,7 +154,7 @@ namespace CSVReadWrite.AddIn.Core
                         throw FileTooLarge(estimate);
                     }
                 }
-                int got = _reader.Read(a, n, a.Length - 2 - n);
+                int got = Read(a, n, a.Length - 2 - n);
                 if (got == 0) break;
                 n += got;
             }
@@ -150,7 +172,7 @@ namespace CSVReadWrite.AddIn.Core
         {
             return new CsvException("The file is too large to read: it has up to " + Vba.FormatThousands(numChars) +
                 " characters, but at most about 1,073,000,000 can be read (a file of about 1 GB in ANSI or UTF-8, 2 GB in UTF-16)." +
-                " Use NumRows to read the start of the file");
+                " Use NumRows to read the start of the file, or a negative SkipToRow to read the end");
         }
 
         public void Dispose()
@@ -305,25 +327,18 @@ namespace CSVReadWrite.AddIn.Core
             }
         }
 
-        // Port of GetFileSize.
+        // Port of GetFileSize, without its limit of 2 GB: a file can be larger than that if only
+        // part of it is read. (Reading too much is an error in ReadAllTerminated or Parser.)
         internal static long GetFileSize(string filePath)
         {
-            long size;
             try
             {
-                var info = new FileInfo(filePath);
-                size = info.Length;
+                return new FileInfo(filePath).Length;
             }
             catch (Exception)
             {
                 throw new CsvException("Could not find file '" + filePath + "'");
             }
-            if (size >= 2147483648L)
-            {
-                throw new CsvException("File is too large. It is " + Vba.FormatThousands(size) +
-                    " bytes, which exceeds the maximum allowed size of " + Vba.FormatThousands(2147483647L));
-            }
-            return size;
         }
 
         // Port of DetectEncoding: from the byte order mark, else ANSI.
@@ -376,14 +391,14 @@ namespace CSVReadWrite.AddIn.Core
         }
 
         // Port of EstimateNumChars: only sizes buffers (a negative estimate, for a UTF-8 file of
-        // fewer than 3 bytes, is treated as no estimate).
+        // fewer than 3 bytes, is treated as no estimate; a very large one is cut to fit).
         internal static int EstimateNumChars(long fileSize, string encoding)
         {
             switch (encoding)
             {
-                case "UTF-16": return Vba.CLng((fileSize - 2) / 2.0);
-                case "UTF-8": return (int)(fileSize - 3);
-                default: return (int)fileSize;
+                case "UTF-16": return Vba.CLng(Math.Min((fileSize - 2) / 2.0, int.MaxValue));
+                case "UTF-8": return (int)Math.Min(fileSize - 3, int.MaxValue);
+                default: return (int)Math.Min(fileSize, int.MaxValue);
             }
         }
 

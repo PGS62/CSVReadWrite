@@ -1,4 +1,5 @@
 ﻿Version	Date	Time	Author	Comment
+42	29-Dec-2026	14:51	Philip Swannell	Changes for allowing SkipToRow to be negative.
 41	20-Dec-2026	14:23	Philip Swannell	Changes for VBA-CSV -> CSVReadWrite rename.
 40	20-Dec-2026	14:00	Philip Swannell	Changes for VBA-CSV -> CSVReadWrite rename.
 39	20-Dec-2026	13:30	Philip Swannell	Changes for VBA-CSV -> CSVReadWrite rename.

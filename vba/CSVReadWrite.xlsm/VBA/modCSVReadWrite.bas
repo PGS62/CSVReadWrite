@@ -177,8 +177,9 @@ End Type
 '
 '             ConvertTypes can identify columns by header only if HeaderRowNum is set.
 ' SkipToRow : The first row of the file to return. Defaults to HeaderRowNum + 1, which is row 1 if there is
-'             no header row. Rows are counted after skipping lines removed by Comment or IgnoreEmptyLines;
-'             HeaderRowNum is counted the same way.
+'             no header row. A negative number counts from the end of the file: -1 is the last row, and -10
+'             with NumRows omitted returns the last ten rows. Rows are counted after skipping lines removed
+'             by Comment or IgnoreEmptyLines; HeaderRowNum is counted the same way.
 ' SkipToCol : The first column to return: a number, or a string matching a header (in row HeaderRowNum, or
 '             row 1 if HeaderRowNum is 0). Defaults to 1.
 ' NumRows   : The number of rows to return. If omitted or 0, all rows from SkipToRow to the end of the file
@@ -303,7 +304,6 @@ Private Function CSVReadCore(ByVal FileName As String, ByVal ConvertTypes As Var
           Const Err_Seps1 As String = "DecimalSeparator must be a single character"
           Const Err_Seps2 As String = "DecimalSeparator must not be equal to the first character of Delimiter or to a " & _
               "line-feed or carriage-return"
-          Const Err_SkipToRow As String = "SkipToRow must be at least 1"
           Const Err_Comment As String = "Comment must not contain double-quote, line feed or carriage return"
           Const Err_HeaderRowNum As String = "HeaderRowNum must be greater than or equal to zero and less than or equal to SkipToRow"
           
@@ -440,7 +440,7 @@ Private Function CSVReadCore(ByVal FileName As String, ByVal ConvertTypes As Var
 
 52        If HeaderRowNum < 0 Then Throw Err_HeaderRowNum
 53        If SkipToRow = 0 Then SkipToRow = HeaderRowNum + 1
-54        If HeaderRowNum > SkipToRow Then Throw Err_HeaderRowNum
+54        If SkipToRow > 0 And HeaderRowNum > SkipToRow Then Throw Err_HeaderRowNum
 
 55        If Not IsOneAndZero(SkipToCol, NumCols) Then
 56            AmendSkipToColAndNumCols FileName, SkipToCol, NumCols, Delimiter, IgnoreRepeated, Comment, IgnoreEmptyLines, _
@@ -448,11 +448,8 @@ Private Function CSVReadCore(ByVal FileName As String, ByVal ConvertTypes As Var
 57        End If
 
 58        If SkipToCol = 0 Then SkipToCol = 1
-59        If SkipToRow < 1 Then Throw Err_SkipToRow
 60        If NumRows < 0 Then Throw Err_NumRows
 
-61        If HeaderRowNum > SkipToRow Then Throw Err_HeaderRowNum
-             
 62        If InStr(Comment, DQ) > 0 Or InStr(Comment, vbLf) > 0 Or InStr(Comment, vbCr) > 0 Then Throw Err_Comment
           'End of input validation
           
@@ -480,15 +477,35 @@ Private Function CSVReadCore(ByVal FileName As String, ByVal ConvertTypes As Var
 68            End If
 69        End If
           
+          If SourceType = st_String Then
+              CSVContents = FileName
+          ElseIf SkipToRow < 0 Then
+              'The rows must be counted first, so read the whole file and from here on treat it as CSV text passed in.
+              Set Stream = New ADODB.Stream
+              Stream.CharSet = CharSet
+              Stream.Open
+              Stream.LoadFromFile FileName
+              If Stream.EOS Then Throw Err_FileEmpty
+              ReadAllFromStream Stream, CSVContents, EstNumChars
+              Stream.Close
+              SourceType = st_String
+          End If
+          If SkipToRow < 0 Then
+              SkipToRow = CountFromEnd(SkipToRow, CSVContents, NotDelimited, strDelimiter, Comment, IgnoreEmptyLines, HeaderRowNum)
+          End If
+
 70        If NotDelimited Then
 71            HeaderRow = Empty
-72            CSVReadCore = ParseTextFile(FileName, SourceType <> st_String, CharSet, SkipToRow, NumRows, CallingFromWorksheet)
+72            If SourceType = st_String Then
+                  CSVReadCore = ParseTextFile(CSVContents, False, CharSet, SkipToRow, NumRows, CallingFromWorksheet)
+              Else
+                  CSVReadCore = ParseTextFile(FileName, True, CharSet, SkipToRow, NumRows, CallingFromWorksheet)
+              End If
 73            Exit Function
 74        End If
           'T0 = Timer 'Diagnostic timer (Experimental branch) - commented out, see Dim T0 above
                 
 75        If SourceType = st_String Then
-76            CSVContents = FileName
 77            ParseCSVContents CSVContents, Nothing, DQ, strDelimiter, Comment, IgnoreEmptyLines, _
                   IgnoreRepeated, SkipToRow, HeaderRowNum, NumRows, NumRowsFound, NumColsFound, _
                   NumFields, Ragged, Starts, Lengths, RowIndexes, ColIndexes, QuoteCounts, HeaderRow, EstNumChars
@@ -2021,17 +2038,8 @@ Private Sub ParseCSVContents(ByRef Buffer As String, ByVal Stream As Object, Quo
 214       If SkipToRow > NumRowsInFile Then
 215           If NumRows = 0 Then 'Attempting to read from SkipToRow to the end of the file, but that would be zero or
                   'a negative number of rows. So throw an error.
-                  Dim RowDescription As String
-216               If IgnoreEmptyLines And Len(Comment) > 0 Then
-217                   RowDescription = "not commented, not empty "
-218               ElseIf IgnoreEmptyLines Then
-219                   RowDescription = "not empty "
-220               ElseIf Len(Comment) > 0 Then
-221                   RowDescription = "not commented "
-222               End If
-                                   
-223               Throw "SkipToRow (" & CStr(SkipToRow) & ") exceeds the number of " & RowDescription & _
-                      "rows in the file (" & CStr(NumRowsInFile) & ")"
+223               Throw "SkipToRow (" & CStr(SkipToRow) & ") exceeds the number of " & _
+                      RowDescription(Comment, IgnoreEmptyLines) & " in the file (" & CStr(NumRowsInFile) & ")"
 224           Else
                   'Attempting to read a set number of rows, function CSVRead will return an array of Empty values.
 225               NumFields = 0
@@ -2043,6 +2051,122 @@ Private Sub ParseCSVContents(ByRef Buffer As String, ByVal Stream As Object, Quo
 ErrHandler:
 230       ReThrow "ParseCSVContents", Err
 End Sub
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : RowDescription
+' Purpose    : For error messages: what is counted as a row.
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function RowDescription(Comment As String, IgnoreEmptyLines As Boolean) As String
+1         If IgnoreEmptyLines And Len(Comment) > 0 Then
+2             RowDescription = "not commented, not empty rows"
+3         ElseIf IgnoreEmptyLines Then
+4             RowDescription = "not empty rows"
+5         ElseIf Len(Comment) > 0 Then
+6             RowDescription = "not commented rows"
+7         Else
+8             RowDescription = "rows"
+9         End If
+End Function
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : CountFromEnd
+' Purpose    : The row of the file that a negative SkipToRow means: -1 is the last.
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function CountFromEnd(SkipToRow As Long, CSVContents As String, NotDelimited As Boolean, Delimiter As String, _
+          Comment As String, IgnoreEmptyLines As Boolean, HeaderRowNum As Long) As Long
+
+          Dim NumRowsInFile As Long
+          Dim Result As Long
+
+1         On Error GoTo ErrHandler
+2         If NotDelimited Then
+3             NumRowsInFile = CountRows(CSVContents, False, vbNullString, vbNullString, False)
+4         Else
+5             NumRowsInFile = CountRows(CSVContents, True, Delimiter, Comment, IgnoreEmptyLines)
+6         End If
+
+7         Result = NumRowsInFile + SkipToRow + 1
+8         If Result < 1 Then
+9             Throw "SkipToRow (" & CStr(SkipToRow) & ") counts back further than the number of " & _
+                  IIf(NotDelimited, "lines", RowDescription(Comment, IgnoreEmptyLines)) & " in the file (" & CStr(NumRowsInFile) & ")"
+10        ElseIf Result < HeaderRowNum Then
+11            Throw "SkipToRow (" & CStr(SkipToRow) & ") is row " & CStr(Result) & _
+                  " of the file, which is above HeaderRowNum (" & CStr(HeaderRowNum) & ")"
+12        End If
+13        CountFromEnd = Result
+
+14        Exit Function
+ErrHandler:
+15        ReThrow "CountFromEnd", Err
+End Function
+
+' -----------------------------------------------------------------------------------------------------------------------
+' Procedure  : CountRows
+' Purpose    : The number of rows that ParseCSVContents would find in the whole of Buffer or, if Delimited is False, the
+'              number of lines that ParseTextFile would find. Leaves Buffer unchanged, so unlike those two it cannot rely
+'              on Buffer ending with a line ending.
+' -----------------------------------------------------------------------------------------------------------------------
+Private Function CountRows(Buffer As String, Delimited As Boolean, Delimiter As String, Comment As String, _
+          IgnoreEmptyLines As Boolean) As Long
+
+          Dim BufferLen As Long
+          Dim DoSkipping As Boolean
+          Dim FindDelimiter As Boolean
+          Dim i As Long 'The position of the last character dealt with
+          Dim NumRows As Long
+          Dim PosCR As Long
+          Dim PosDL As Long
+          Dim PosLF As Long
+          Dim PosQC As Long
+          Dim RowIsOpen As Boolean
+          Dim Which As Long
+
+1         On Error GoTo ErrHandler
+2         BufferLen = Len(Buffer)
+3         DoSkipping = Len(Comment) > 0 Or IgnoreEmptyLines
+          'Delimiters don't affect the number of rows, unless they hold a quote or line ending that must not be taken for one.
+4         FindDelimiter = InStr(Delimiter, DQ) > 0 Or InStr(Delimiter, vbLf) > 0 Or InStr(Delimiter, vbCr) > 0
+5         If Not FindDelimiter Then PosDL = BufferLen + 1
+6         If Not Delimited Then PosQC = BufferLen + 1
+
+7         If DoSkipping Then
+8             SkipLines False, Comment, Len(Comment), IgnoreEmptyLines, Nothing, Delimiter, Buffer, i, DQ, PosLF, PosCR, BufferLen
+9         End If
+
+10        Do While i < BufferLen
+11            RowIsOpen = True
+12            If PosDL <= i Then PosDL = InStr(i + 1, Buffer, Delimiter): If PosDL = 0 Then PosDL = BufferLen + 1
+13            If PosLF <= i Then PosLF = InStr(i + 1, Buffer, vbLf): If PosLF = 0 Then PosLF = BufferLen + 1
+14            If PosCR <= i Then PosCR = InStr(i + 1, Buffer, vbCr): If PosCR = 0 Then PosCR = BufferLen + 1
+15            If PosQC <= i Then PosQC = InStr(i + 1, Buffer, DQ): If PosQC = 0 Then PosQC = BufferLen + 1
+16            i = Min4(PosDL, PosLF, PosCR, PosQC, Which)
+17            If i > BufferLen Then Exit Do
+
+18            Select Case Which
+                  Case 1
+19                    i = i + Len(Delimiter) - 1
+20                Case 2, 3
+21                    If Which = 3 Then
+22                        If Mid$(Buffer, i + 1, 1) = vbLf Then i = i + 1
+23                    End If
+24                    NumRows = NumRows + 1
+25                    RowIsOpen = False
+26                    If DoSkipping Then
+27                        SkipLines False, Comment, Len(Comment), IgnoreEmptyLines, Nothing, Delimiter, Buffer, i, DQ, _
+                              PosLF, PosCR, BufferLen
+28                    End If
+29                Case 4
+30                    i = InStr(i + 1, Buffer, DQ)
+31                    If i = 0 Then Exit Do 'An unmatched quote: the last row runs to the end
+32            End Select
+33        Loop
+34        If RowIsOpen Then NumRows = NumRows + 1
+35        CountRows = NumRows
+
+36        Exit Function
+ErrHandler:
+37        ReThrow "CountRows", Err
+End Function
 
 ' -----------------------------------------------------------------------------------------------------------------------
 ' Procedure  : GetLastParsedRow
@@ -5183,8 +5307,9 @@ Public Sub RegisterCSVRead()
               "values."
 10        ArgDescs(8) = "The row that contains headers, or 0 (the default) for none. Header fields are trimmed but not " & _
               "type-converted. SkipToRow defaults to the row after it."
-11        ArgDescs(9) = "The first row to return. Defaults to HeaderRowNum + 1. Lines skipped by Comment or " & _
-              "IgnoreEmptyLines are not counted as rows."
+11        ArgDescs(9) = "The first row to return. Defaults to HeaderRowNum + 1. A negative number counts from the end of " & _
+              "the file: -1 is the last row. Lines skipped by Comment or IgnoreEmptyLines are not counted as " & _
+              "rows."
 12        ArgDescs(10) = "The first column to return: a number, or a string matching a header (in row HeaderRowNum, or " & _
               "row 1 if that is 0). Defaults to 1."
 13        ArgDescs(11) = "The number of rows to return. If omitted or 0, all rows from SkipToRow to the end of the file. " & _

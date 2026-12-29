@@ -85,7 +85,6 @@ namespace CSVReadWrite.AddIn.Core
             const string errSeps1 = "DecimalSeparator must be a single character";
             const string errSeps2 = "DecimalSeparator must not be equal to the first character of Delimiter or to a " +
                 "line-feed or carriage-return";
-            const string errSkipToRow = "SkipToRow must be at least 1";
             const string errComment = "Comment must not contain double-quote, line feed or carriage return";
             const string errHeaderRowNum = "HeaderRowNum must be greater than or equal to zero and less than or equal to SkipToRow";
 
@@ -173,7 +172,7 @@ namespace CSVReadWrite.AddIn.Core
 
             if (headerRowNum < 0) throw new CsvException(errHeaderRowNum);
             if (skipToRow == 0) skipToRow = headerRowNum + 1;
-            if (headerRowNum > skipToRow) throw new CsvException(errHeaderRowNum);
+            if (skipToRow > 0 && headerRowNum > skipToRow) throw new CsvException(errHeaderRowNum);
 
             if (!IsOneAndZero(skipToCol, numCols))
             {
@@ -184,15 +183,23 @@ namespace CSVReadWrite.AddIn.Core
             int sk = Vba.CLng(Vba.ToDouble(skipToCol));
             if (sk == 0) sk = 1;
             int nc = Vba.CLng(Vba.ToDouble(numCols));
-            if (skipToRow < 1) throw new CsvException(errSkipToRow);
             if (numRows < 0) throw new CsvException(errNumRows);
-            if (headerRowNum > skipToRow) throw new CsvException(errHeaderRowNum);
             if (comment.IndexOf('"') >= 0 || comment.IndexOf('\n') >= 0 || comment.IndexOf('\r') >= 0) throw new CsvException(errComment);
             // End of input validation
 
             // As the VBA: in the Function Wizard, invalid arguments give their error above, but
             // the file isn't read.
             if (context.InFunctionWizard) return "#Disabled in Function Wizard!";
+
+            if (skipToRow < 0)
+            {
+                int fromEnd = skipToRow;
+                skipToRow = CountFromEnd(fromEnd, sourceType, fileName, charSet, notDelimited, strDelimiter, comment,
+                    ignoreEmptyLines, headerRowNum);
+                // The same rows as to the end of the file, but the parser then doesn't hold the
+                // whole file in memory.
+                if (numRows == 0) numRows = -fromEnd;
+            }
 
             if (notDelimited)
             {
@@ -617,6 +624,35 @@ namespace CSVReadWrite.AddIn.Core
             if (header == null) return s.Length == 0;
             string h = header as string;
             return h != null && string.Equals(h, s, StringComparison.Ordinal);
+        }
+
+        // The row of the file that a negative SkipToRow means: -1 is the last.
+        private static int CountFromEnd(int skipToRow, SourceType sourceType, string fileName, string charSet, bool notDelimited,
+            string delimiter, string comment, bool ignoreEmptyLines, int headerRowNum)
+        {
+            long numRowsInFile;
+            string contents = sourceType == SourceType.String ? fileName : null;
+            using (var ts = contents == null ? new TextSource(fileName, charSet) : null)
+            {
+                numRowsInFile = notDelimited ? Parser.CountLines(contents, ts)
+                    : Parser.CountRows(contents, ts, delimiter, comment, ignoreEmptyLines);
+            }
+            long row = numRowsInFile + skipToRow + 1;
+            if (row < 1)
+            {
+                throw new CsvException("SkipToRow (" + skipToRow + ") counts back further than the number of " +
+                    (notDelimited ? "lines" : Parser.RowDescription(comment, ignoreEmptyLines)) + " in the file (" + numRowsInFile + ")");
+            }
+            if (row < headerRowNum)
+            {
+                throw new CsvException("SkipToRow (" + skipToRow + ") is row " + row + " of the file, which is above HeaderRowNum (" +
+                    headerRowNum + ")");
+            }
+            if (row > int.MaxValue - 1)
+            {
+                throw new CsvException("SkipToRow (" + skipToRow + ") is row " + row + " of the file, which has too many rows to read");
+            }
+            return (int)row;
         }
 
         // Port of InferDelimiter: the first comma, tab, pipe, semi-colon or colon outside quotes

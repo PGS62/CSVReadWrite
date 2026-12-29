@@ -350,7 +350,8 @@ namespace CSVReadWrite.AddIn.Core
     // including for malformed files.
     internal sealed class Parser
     {
-        private const int StreamChunkSize = 5000;
+        // (Not a constant, so that the test harness can use tiny chunks.)
+        internal static int StreamChunkSize = 5000;
         // When streaming, the parsed text before SkipToRow is discarded in chunks of at least
         // this many characters (each discard copies the rest of the buffer down).
         internal static int DiscardChunk = 1 << 20;
@@ -703,12 +704,8 @@ namespace CSVReadWrite.AddIn.Core
                 if (numRows == 0)
                 {
                     // Reading from SkipToRow to the end of the file would be no rows at all.
-                    string rowDescription = "";
-                    if (_ignoreEmptyLines && _comment.Length > 0) rowDescription = "not commented, not empty ";
-                    else if (_ignoreEmptyLines) rowDescription = "not empty ";
-                    else if (_comment.Length > 0) rowDescription = "not commented ";
-                    throw new CsvException("SkipToRow (" + skipToRow + ") exceeds the number of " + rowDescription +
-                        "rows in the file (" + numRowsInFile + ")");
+                    throw new CsvException("SkipToRow (" + skipToRow + ") exceeds the number of " +
+                        RowDescription(_comment, _ignoreEmptyLines) + " in the file (" + numRowsInFile + ")");
                 }
                 // A set number of rows was asked for: CSVRead returns an array of Empty values.
                 numFields = 0;
@@ -726,6 +723,114 @@ namespace CSVReadWrite.AddIn.Core
             r.QuoteCounts = quoteCounts;
             r.HeaderRow = headerRow;
             return r;
+        }
+
+        // For error messages: what is counted as a row.
+        internal static string RowDescription(string comment, bool ignoreEmptyLines)
+        {
+            if (ignoreEmptyLines && comment.Length > 0) return "not commented, not empty rows";
+            if (ignoreEmptyLines) return "not empty rows";
+            if (comment.Length > 0) return "not commented rows";
+            return "rows";
+        }
+
+        // The number of rows that ParseCSVContents would find in the whole of the text: contents,
+        // or if that is null, stream. A file of any size can be counted, as its text is discarded
+        // as it is read.
+        internal static long CountRows(string contents, TextSource stream, string delimiter, string comment, bool ignoreEmptyLines)
+        {
+            return new Parser(Vba.DQ, delimiter, comment, ignoreEmptyLines).Count(contents, stream, true);
+        }
+
+        // As CountRows, but the number of lines that ParseTextFile would find.
+        internal static long CountLines(string contents, TextSource stream)
+        {
+            return new Parser("", "", "", false).Count(contents, stream, false);
+        }
+
+        private long Count(string contents, TextSource stream, bool quotes)
+        {
+            if (contents != null)
+            {
+                _buffer = TextBuf.FromString(contents);
+                _bufferUpdatedTo = _buffer.Length;
+            }
+            else
+            {
+                _stream = stream;
+                _streaming = true;
+                _streamBuf = new StreamBuf();
+                _buffer = _streamBuf;
+                GetMoreFromStream();
+            }
+
+            int lComment = _comment.Length;
+            bool doSkipping = lComment > 0 || _ignoreEmptyLines;
+            // Delimiters don't affect the number of rows, unless they hold a quote or line ending
+            // that must not be taken for one.
+            int ld = _delimiter.Length;
+            bool findDelimiter = _delimiter.IndexOfAny(new[] { '"', '\n', '\r' }) >= 0;
+
+            long rows = 0;
+            bool inQuotes = false;
+            int i = 0; // the number of characters of the buffer dealt with
+            if (doSkipping) SkipLines(lComment, ref i, 0, 0);
+            while (true)
+            {
+                char[] a = _buffer.Chars;
+                int end = _bufferUpdatedTo;
+                int p = i;
+                if (inQuotes)
+                {
+                    p = Array.IndexOf(a, '"', i, end - i);
+                    if (p < 0) p = end;
+                }
+                else
+                {
+                    for (; p < end; p++)
+                    {
+                        char c = a[p];
+                        if (c > '"' && !findDelimiter) continue;
+                        if (c == '\n' || c == '\r' || (c == '"' && quotes)) break;
+                        if (findDelimiter && c == _delimiter[0] && p + ld <= end && _buffer.MidEquals(p + 1, _delimiter)) break;
+                    }
+                }
+
+                if (p >= end)
+                {
+                    if (!_streaming || _stream.EOS) break;
+                    // A delimiter may start before the end of the text read so far
+                    i = findDelimiter && !inQuotes ? Math.Max(i, end - ld + 1) : end;
+                }
+                else if (a[p] == '"' && quotes)
+                {
+                    inQuotes = !inQuotes;
+                    i = p + 1;
+                }
+                else if (a[p] == '\n' || a[p] == '\r')
+                {
+                    i = p + 1;
+                    // GetMoreFromStream never stops between a CR and its LF
+                    if (a[p] == '\r' && _buffer.MidEquals(i + 1, "\n")) i++;
+                    rows++;
+                    if (doSkipping) SkipLines(lComment, ref i, 0, 0);
+                }
+                else
+                {
+                    i = p + ld;
+                }
+
+                if (_streaming && i >= DiscardChunk)
+                {
+                    _streamBuf.DiscardFirst(i);
+                    _bufferUpdatedTo -= i;
+                    i = 0;
+                }
+                if (p >= end) GetMoreFromStream();
+            }
+            // An unmatched quote: the last row runs to the end of the text
+            if (inQuotes) rows++;
+            return rows;
         }
 
         // Port of GetLastParsedRow: the row just parsed, ending at field j, trimmed and unquoted.
@@ -962,7 +1067,8 @@ namespace CSVReadWrite.AddIn.Core
                             break;
                         }
                     }
-                    if (end >= ld && EndsWithDelimiterStart(a, end, ld)) okToExit = true;
+                    // (Not in the VBA: unless the delimiter ends with a CR, whose LF may follow)
+                    if (end >= ld && a[end - 1] != '\r' && EndsWithDelimiterStart(a, end, ld)) okToExit = true;
                 }
                 if (okToExit) break;
             }
@@ -1072,6 +1178,16 @@ namespace CSVReadWrite.AddIn.Core
                         starts = new int[ub + 1]; lengths = new int[ub + 1];
                         j = 1; numLinesFound = 0;
                         starts[1] = tmp;
+                    }
+                    // As in Parse: the text of the skipped lines is not needed
+                    int d = starts[j] - 1;
+                    if (_streaming && DiscardSkippedText && (d >= DiscardChunk || (haveReachedSkipToLine && d > 0)))
+                    {
+                        _streamBuf.DiscardFirst(d);
+                        _bufferUpdatedTo -= d;
+                        i -= d;
+                        j = 1;
+                        starts[1] = 1;
                     }
                 }
                 else if (numLinesToReturn > 0 && numLinesFound == numLinesToReturn)
