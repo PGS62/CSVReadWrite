@@ -29,7 +29,7 @@ module, see [Moving from the VBA version](#Moving-from-the-VBA-version) below.
    installer's progress, ending "CSVReadWrite ... is installed".
 6. Start Excel. To check that the add-in is working, enter `=CSVRead()` in a cell. It shows the
    version you have and whether a later one is available, for example
-   `CSVReadWrite 1.0.5 (C# add-in). This is the latest version. Documentation: ...`. (In a
+   `CSVReadWrite 1.0.6 (C# add-in). This is the latest version. Documentation: ...`. (In a
    workbook that still holds the VBA module, it may say `(VBA module)` instead: see
    [Moving from the VBA version](#Moving-from-the-VBA-version).)
 
